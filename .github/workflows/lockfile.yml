@@ -1,0 +1,47 @@
+name: Lockfile
+
+# poetry.lock is generated from pyproject.toml. CI keeps it reproducible, so
+# this job regenerates and commits it whenever the manifest changes (or on
+# demand), instead of asking every contributor to run `poetry lock` locally.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pyproject.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lockfile
+  cancel-in-progress: true
+
+jobs:
+  relock:
+    name: Regenerate poetry.lock
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install Poetry
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+      - name: Resolve dependencies
+        run: poetry lock
+      - name: Commit the lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add poetry.lock
+          if git diff --staged --quiet; then
+            echo "poetry.lock already matches pyproject.toml"
+          else
+            git commit -m "chore(deps): regenerate poetry.lock"
+            git push
+          fi

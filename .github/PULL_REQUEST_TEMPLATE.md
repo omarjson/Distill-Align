@@ -26,9 +26,10 @@ Fixes #(issue)
 
 Please describe the tests that you ran to verify your changes:
 
-- [ ] pytest
-- [ ] ruff check
-- [ ] mypy src/
+- [ ] `pytest` (CI parity: unit, property, integration)
+- [ ] `ruff check src/ tests/` (and `ruff format --check`)
+- [ ] `mypy src/`
+- [ ] `make screenshots` (only if you changed the TUI or the CLI output)
 
 ## Checklist
 
@@ -38,6 +39,7 @@ Please describe the tests that you ran to verify your changes:
 - [ ] I have made corresponding changes to the documentation
 - [ ] My changes generate no new warnings or errors
 - [ ] I have added tests that prove my fix is effective or that my feature works
+- [ ] Model IDs and prices are read from `synthesis/models/catalog.py` (never hard-coded)
 - [ ] New and existing unit tests pass locally with my changes
 - [ ] Any dependent changes have been merged and published in downstream modules
 

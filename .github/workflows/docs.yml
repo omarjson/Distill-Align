@@ -1,33 +1,50 @@
 name: Documentation
+
 on:
   push:
     branches: [main]
     paths:
-      - 'docs/**'
-      - 'mkdocs.yml'
-      - 'src/**'
+      - "docs/**"
+      - "mkdocs.yml"
+      - "src/**"
+      - "README.md"
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   build:
+    name: Build site
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: pip install poetry && poetry install
-      - run: poetry run mkdocs build
-      - uses: actions/upload-pages-artifact@v3
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install Poetry
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+      - name: Install docs dependencies
+        run: |
+          poetry config virtualenvs.create false
+          poetry install --no-interaction --with dev
+      - name: Build documentation
+        run: poetry run mkdocs build
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
     environment:
