@@ -45,7 +45,7 @@ rewires the model catalog to the December-2026 lineup.
   factory and the legacy call form, in that order).
 - **CI**: single install step per job, dependency caching, `poetry check`,
   matrix 3.11–3.14 on Linux/macOS/Windows, a screenshots job, a coverage
-  artifact, and Actions moved to `checkout@v7`, `upload-artifact@v8`,
+  artifact, and Actions moved to `checkout@v7`, `upload-artifact@v7`,
   `download-artifact@v8`, `upload-pages-artifact@v5`, `codeql-action@v4`,
   `dependency-review-action@v5`.
 
