@@ -2,7 +2,33 @@
 
 All notable changes to Distill-Align are documented here.
 
-See also: [CHANGELOG.md](https://github.com/omargargoum/Distill-Align/blob/main/CHANGELOG.md) on GitHub.
+See also: [CHANGELOG.md](https://github.com/omarjson/Distill-Align/blob/main/CHANGELOG.md) on GitHub.
+
+## [1.0.0] - 2026-12-15
+
+First stable release and first GitHub Release (it bundles the unpublished 0.2.0
+and 0.3.0 work — PyPI only ever had 0.1.1).
+
+- **Installable again**: the lockfile was generated from the 0.1.x manifest, so
+  every CI job failed at install. It is regenerated, and a `Lockfile` workflow
+  keeps it in step with `pyproject.toml`.
+- **Current stack**: Textual 8.2, typer 0.29, pypdf 7.2, httpx 0.29, ruff 0.17,
+  mypy 2.3, pytest 9.1, fastmcp 4.2, huggingface-hub 1.23, pyarrow 25, numpy 2;
+  Python 3.11–3.14 supported and tested.
+- **December-2026 catalog**: GPT-6.2 Astra/Sol, GPT-6.1 Terra, GPT-6 Luna; Claude
+  Fable 5.2 / Mythos 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5; Gemini 4
+  Carbon/Neon/Hydrogen; Qwen 3.8 Max/Flash; DeepSeek flash (V4.1) and V4-Pro;
+  Mistral Large 4 / Small 4 / Magistral / GLM 5.4 — retired IDs stay as `legacy`
+  with the vendor's own redirect as successor.
+- **Capability flags** (`tokens_param`, `supports_thinking`, `max_output`) fix the
+  wrong token-limit key for `gpt-6.x`, and duplicate catalog rows are gone.
+- **`distill-align models`** prints the catalog (`--provider`, `--legacy`).
+- **Docs**: new [Architecture](architecture.md) and [Testing](testing.md) pages,
+  testing screenshots generated from real TUI/CLI runs, one owner
+  (`omarjson/Distill-Align`) everywhere, so the docs site and PyPI publishing
+  finally point at the right repository.
+- **CI**: caching, `poetry check`, Python 3.14, a screenshots job, a coverage
+  artifact, current Actions versions.
 
 ## [0.3.0] - 2026-09-03
 

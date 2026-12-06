@@ -31,35 +31,37 @@ DataChunks (from ingestion)
 
 ## LLM Providers
 
-Distill-Align supports **6 LLM backends**:
+Distill-Align supports **14 LLM backends**:
 
-| Provider | CLI Value | Default Base URL | Description |
-|----------|-----------|-----------------|-------------|
-| OpenAI | `openai` | `https://api.openai.com/v1` | GPT-4o, GPT-4, GPT-3.5, etc. |
-| Ollama | `ollama` | `http://localhost:11434` | Local LLMs (Llama 3, Mistral, etc.) |
-| vLLM | `vllm` | `http://localhost:8000/v1` | High-throughput serving |
-| Anthropic | `anthropic` | `https://api.anthropic.com/v1` | Claude 3.5 Sonnet, Haiku, etc. |
-| Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta` | Gemini 1.5 Pro, Flash |
-| Azure | `azure` | `https://api.openai.azure.com` | Azure OpenAI (GPT-4o, etc.) |
+| Provider | CLI Value | Default Base URL | Default model |
+|----------|-----------|-----------------|---------------|
+| OpenAI | `openai` | `https://api.openai.com/v1` | `gpt-6.1-terra` |
+| Ollama | `ollama` | `http://localhost:11434` | `qwen3:30b` |
+| vLLM | `vllm` | `http://localhost:8000/v1` | Llama-4-Scout |
+| Anthropic | `anthropic` | `https://api.anthropic.com/v1` | `claude-sonnet-5-5` |
+| Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta` | `gemini-4-hydrogen` |
+| Azure | `azure` | `https://api.openai.azure.com` | `gpt-6.1-terra` |
+| Qwen | `qwen` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3.8-flash` |
+| DeepSeek / Mistral / OpenRouter / LiteLLM / Together / Groq / Cohere | as named | OpenAI-compatible | see [Models](../models.md) |
 
 ### OpenAI
 
 ```bash
 export OPENAI_API_KEY=sk-...
-distill-align synthesize --input chunks.json --provider openai --model gpt-4o
+distill-align synthesize --input chunks.json --provider openai --model gpt-6.1-terra
 ```
 
 ### Ollama (Local)
 
 ```bash
 ollama serve
-distill-align synthesize --input chunks.json --provider ollama --model llama3.1 --base-url http://localhost:11434
+distill-align synthesize --input chunks.json --provider ollama --model qwen3:30b --base-url http://localhost:11434
 ```
 
 ### vLLM
 
 ```bash
-distill-align synthesize --input chunks.json --provider vllm --model meta-llama/Meta-Llama-3.1-8B-Instruct --base-url http://localhost:8000/v1
+distill-align synthesize --input chunks.json --provider vllm --model meta-llama/Llama-4-Scout-17B-16E-Instruct --base-url http://localhost:8000/v1
 ```
 
 ## Conversation Modes
@@ -144,7 +146,7 @@ distill-align synthesize chunks.json --output conversations.json
 ### With custom provider and model
 
 ```bash
-distill-align synthesize chunks.json --provider ollama --model llama3.1
+distill-align synthesize chunks.json --provider ollama --model qwen3:30b
 ```
 
 ### With job tracking
@@ -156,28 +158,28 @@ distill-align synthesize chunks.json --job-id project-alpha --resume
 ### With LLM-as-judge evaluation
 
 ```bash
-distill-align synthesize chunks.json --judge --judge-model gpt-4o-mini
+distill-align synthesize chunks.json --judge --judge-model gpt-6-luna
 ```
 
 ### With Anthropic Claude
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
-distill-align synthesize chunks.json --provider anthropic --model claude-sonnet-4-20250514
+distill-align synthesize chunks.json --provider anthropic --model claude-sonnet-5-5
 ```
 
 ### With Gemini
 
 ```bash
 export GOOGLE_API_KEY=...
-distill-align synthesize chunks.json --provider gemini --model gemini-2.0-flash
+distill-align synthesize chunks.json --provider gemini --model gemini-4-hydrogen
 ```
 
 ### With Azure OpenAI
 
 ```bash
 export AZURE_OPENAI_API_KEY=...
-distill-align synthesize chunks.json --provider azure --model gpt-4o-deployment --base-url https://my-resource.openai.azure.com
+distill-align synthesize chunks.json --provider azure --model gpt-6-deployment --base-url https://my-resource.openai.azure.com
 ```
 
 ## Cost Tracking
@@ -186,7 +188,7 @@ After synthesis completes, a cost summary panel displays estimated token usage a
 
 ```
 ── Cost Report ──────────────────────
-  Model:               gpt-4o
+  Model:               gpt-6.1-terra
   Requests:             42
   Input tokens:         85,432
   Output tokens:        12,678

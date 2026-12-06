@@ -33,8 +33,9 @@ ingestion:
 
 # Synthesis configuration
 synthesis:
-  provider: openai      # openai, ollama, vllm
-  model: gpt-4o
+  provider: openai      # openai, anthropic, gemini, azure, ollama, vllm, qwen,
+                         # openrouter, litellm, together, groq, mistral, deepseek, cohere
+  model: gpt-6.1-terra   # any id from `distill-align models`
   # base_url: http://localhost:11434  # For Ollama/vLLM
   # api_key: sk-...                    # Or use env var
   max_concurrency: 5
@@ -56,7 +57,7 @@ export:
   val_split: 0.05
   test_split: 0.05
   unsloth:
-    model: unsloth/Meta-Llama-3.1-8B-Instruct
+    model: Qwen/Qwen3-8B
     max_seq_length: 2048
     lora_rank: 16
     lora_alpha: 16
@@ -77,7 +78,7 @@ All config options can be overridden via environment variables with the `DISTILL
 
 ```bash
 export DISTILL_LLM_PROVIDER=ollama
-export DISTILL_LLM_MODEL=llama3.1
+export DISTILL_LLM_MODEL=qwen3:30b
 export DISTILL_LLM_BASE_URL=http://localhost:11434
 export DISTILL_LLM_API_KEY=sk-...
 export DISTILL_LOG_LEVEL=DEBUG
@@ -86,14 +87,20 @@ export DISTILL_CACHE_DIR=/var/cache/distill-align
 
 ### API Key Environment Variables
 
-| Variable                  | Required For      | Description                        |
-|---------------------------|-------------------|------------------------------------|
-| `OPENAI_API_KEY`          | OpenAI / Azure    | OpenAI API key                     |
-| `ANTHROPIC_API_KEY`       | Anthropic         | Anthropic API key                  |
-| `GOOGLE_API_KEY`          | Google Gemini     | Google AI Studio API key           |
-| `AZURE_OPENAI_API_KEY`    | Azure OpenAI      | Azure OpenAI resource key          |
-| `AZURE_OPENAI_ENDPOINT`   | Azure OpenAI      | Azure OpenAI endpoint URL          |
-| `DISTILL_LLM_API_KEY`     | Any provider      | Generic override (takes precedence) |
+| Variable | Required For | Description |
+|---|---|---|
+| `OPENAI_API_KEY` | OpenAI / Azure | OpenAI API key |
+| `ANTHROPIC_API_KEY` | Anthropic | Anthropic API key |
+| `GOOGLE_API_KEY` / `GEMINI_API_KEY` | Google Gemini | Google AI Studio key |
+| `AZURE_OPENAI_API_KEY` | Azure OpenAI | Azure resource key |
+| `AZURE_OPENAI_ENDPOINT` | Azure OpenAI | Azure endpoint URL |
+| `DASHSCOPE_API_KEY` | Qwen | Alibaba DashScope key |
+| `DEEPSEEK_API_KEY` | DeepSeek | DeepSeek API key |
+| `MISTRAL_API_KEY` | Mistral | Mistral API key |
+| `OPENROUTER_API_KEY` / `LITELLM_API_KEY` / `TOGETHER_API_KEY` / `GROQ_API_KEY` / `COHERE_API_KEY` | Gateways | Gateway key |
+| `DISTILL_LLM_API_KEY` | Any provider | Generic override (takes precedence) |
+
+Ollama and vLLM need no key by default.
 
 ## CLI Override
 
@@ -102,7 +109,7 @@ CLI arguments override config file settings:
 ```bash
 distill-align synthesize \
     --provider ollama \
-    --model llama3.1 \
+    --model qwen3:30b \
     --base-url http://localhost:11434 \
     --concurrency 3
 ```

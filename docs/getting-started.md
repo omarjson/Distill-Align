@@ -26,7 +26,7 @@ pip install distill-align[all]       # All optional dependencies
 ### From Source (Development)
 
 ```bash
-git clone https://github.com/omargargoum/Distill-Align.git
+git clone https://github.com/omarjson/Distill-Align.git
 cd Distill-Align
 poetry install --with dev
 ```
@@ -90,7 +90,7 @@ ingestion:
 
 synthesis:
   provider: openai
-  model: gpt-5-mini
+  model: gpt-6.1-terra
   max_concurrency: 5
 
 export:
@@ -135,7 +135,7 @@ distill-align ingest --source ./docs --output chunks.json --chunk-size 2000 --ov
 distill-align synthesize \
     --input chunks.json \
     --provider openai \
-    --model gpt-5-mini \
+    --model gpt-6.1-terra \
     --output conversations.json
 
 # With Ollama (local, no API key)
@@ -150,7 +150,7 @@ distill-align synthesize \
 distill-align synthesize \
     --input chunks.json \
     --provider anthropic \
-    --model claude-sonnet-5 \
+    --model claude-sonnet-5-5 \
     --output conversations.json
 ```
 
@@ -162,8 +162,8 @@ distill-align synthesize \
     ```bash
     distill-align synthesize \
         --input chunks.json \
-        --provider openai --model gpt-5-mini \
-        --judge --judge-model gpt-5-nano \
+        --provider openai --model gpt-6.1-terra \
+        --judge --judge-model gpt-6-luna \
         --output conversations.json
     ```
 
@@ -285,7 +285,7 @@ async def main():
     print(f"Ingested {len(chunks)} chunks")
 
     # Synthesize
-    synth = SynthesisPipeline(SynthesisConfig(llm_provider="openai", model_name="gpt-5-mini"))
+    synth = SynthesisPipeline(SynthesisConfig(llm_provider="openai", model_name="gpt-6.1-terra"))
     conversations = await synth.synthesize_batch(chunks)
     print(f"Generated {len(conversations)} conversations")
 
@@ -305,4 +305,4 @@ asyncio.run(main())
 - [CLI Reference](cli-reference.md) — All commands and flags
 - [Pipelines](pipelines/ingestion.md) — How each pipeline stage works
 - [Best Practices](guides/best-practices.md) — Tips for quality datasets
-- [Examples](https://github.com/omargargoum/Distill-Align/tree/main/examples) — Runnable example scripts
+- [Examples](https://github.com/omarjson/Distill-Align/tree/main/examples) — Runnable example scripts

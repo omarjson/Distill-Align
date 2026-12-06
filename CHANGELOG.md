@@ -6,6 +6,77 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
+First stable release and first GitHub Release. It bundles the unpublished 0.2.0
+and 0.3.0 work (PyPI only ever had 0.1.1), rebuilds the dependency set, and
+rewires the model catalog to the December-2026 lineup.
+
+### Fixed
+
+- **The repository could not be installed from its own lockfile**: `poetry.lock`
+  was generated from the 0.1.x manifest (extras only `hub`/`parquet`, no
+  `fastapi`/`fastmcp`/`litellm`/`docling`/`rail` dependencies), so every CI job
+  failed at `poetry install`. The lockfile is regenerated and a `Lockfile`
+  workflow now keeps it in step with `pyproject.toml`.
+- **Model rows were duplicated** in the catalog (`qwen3.8-max`, `mistral-small-latest`),
+  so the later block silently won. `tests/unit/test_catalog.py` now parses the
+  source and fails on duplicate keys.
+- **`gpt-6.x` requests sent the wrong token-limit key**: `OpenAIClient` guessed
+  from a name prefix (`o1`/`o3`/`o4`/`gpt-5`) and fell through to `max_tokens`,
+  which reasoning-era models reject. The catalog now records `tokens_param` per
+  model and the clients read it; the gateway sends one key instead of both.
+- TUI forms, templates and the wizard hard-coded `gpt-5-mini`; they now pre-fill
+  the catalog's production default (`DEFAULT_MODEL`).
+- Documentation, `mkdocs.yml`, `CITATION.cff`, the dataset card and the gateway
+  headers pointed at three different owners (`o69dn`, `omargargoum`); everything
+  now says `omarjson/Distill-Align`, which fixes the 404 docs site and the PyPI
+  trusted-publisher mismatch.
+- `docs/guides/contributing.md` referenced a test file that does not exist.
+
+### Changed
+
+- **Dependencies moved to the current majors**: Textual 0.58 → 8.2, typer
+  0.26 → 0.29 (vendored Click, pydantic-backed), pypdf 4.3 → 7.2, httpx 0.29,
+  ruff 0.9 → 0.17, mypy 1.x → 2.3, pytest 9.1, pytest-cov 5 → 7,
+  pytest-benchmark 5.2, fastmcp 2 → 4.2, huggingface-hub 0.23 → 1.23,
+  pyarrow 25, numpy 2. Python 3.11–3.14 are supported and tested.
+- **MCP registration works on FastMCP 2, 3 and 4** (`add_tool`, decorator
+  factory and the legacy call form, in that order).
+- **CI**: single install step per job, dependency caching, `poetry check`,
+  matrix 3.11–3.14 on Linux/macOS/Windows, a screenshots job, a coverage
+  artifact, and Actions moved to `checkout@v7`, `upload-artifact@v8`,
+  `download-artifact@v8`, `upload-pages-artifact@v5`, `codeql-action@v4`,
+  `dependency-review-action@v5`.
+
+### Added
+
+- **`distill-align models`** — prints the catalog (IDs, prices, context,
+  lifecycle) with `--provider` and `--legacy` filters.
+- **December-2026 model catalog**: GPT-6.2 Astra/Sol, GPT-6.1 Terra, GPT-6 Luna;
+  Claude Fable 5.2 / Mythos 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5; Gemini 4
+  Carbon/Neon/Hydrogen; Qwen 3.8 Max / Flash, 3.7 Plus; DeepSeek flash (V4.1,
+  peak/off-peak) and V4-Pro; Mistral Large 4 / Small 4 / Magistral / GLM 5.4;
+  every retired ID kept as `legacy` with its vendor redirect as successor.
+- **Capability flags in the catalog** (`tokens_param`, `supports_thinking`,
+  `max_output`) so clients no longer infer behaviour from model names.
+- **`docs/architecture.md`** — data path, module map, the three shared
+  contracts, how a synthesis run is wired, and the extension points.
+- **`docs/testing.md`** — what each test area covers, how to run it, what is
+  mocked, the coverage gate, the CI job table and a screenshot gallery.
+- **Screenshots generated from real runs** (`tests/screenshots/`, `make screenshots`):
+  the Textual app writes its own SVG through `export_screenshot()` and the CLI
+  is recorded through a Rich console; CI commits them and fails a PR when they
+  drift.
+- **Catalog tests** (duplicates, complete rows, provider defaults, aliases,
+  pricing, token-limit key, thinking flags, gateway IDs), MCP registration
+  tests, and CLI tests for `models`.
+
+### Security
+
+- Bandit, pip-audit and dependency review run on every change; the Safety scan
+  is advisory (it now needs an account) instead of failing silently.
+
 ## [0.3.0] - 2026-09-03
 
 ### Changed (model refresh — the "alive again" release)
