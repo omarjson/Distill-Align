@@ -12,7 +12,7 @@ and 0.3.0 work — PyPI only ever had 0.1.1).
 - **Installable again**: the lockfile was generated from the 0.1.x manifest, so
   every CI job failed at install. It is regenerated, and a `Lockfile` workflow
   keeps it in step with `pyproject.toml`.
-- **Current stack**: Textual 8.2, typer 0.29, pypdf 7.2, httpx 0.29, ruff 0.17,
+- **Current stack**: Textual 8.2, typer 0.29, pypdf 7.2, httpx 0.28, ruff 0.17,
   mypy 2.3, pytest 9.1, fastmcp 4.2, huggingface-hub 1.23, pyarrow 25, numpy 2;
   Python 3.11–3.14 supported and tested.
 - **December-2026 catalog**: GPT-6.2 Astra/Sol, GPT-6.1 Terra, GPT-6 Luna; Claude

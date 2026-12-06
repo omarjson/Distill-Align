@@ -65,7 +65,7 @@
 - **المستودع قابل للتثبيت مجددًا** (كان ملف القفل قديمًا منذ 0.1.x)، وعمل
   `Lockfile` يعيد توليده مع كل تغيير في `pyproject.toml`.
 - **الاعتماديات إلى الإصدارات الحالية**: Textual 8.2، typer 0.29، pypdf 7.2،
-  httpx 0.29، ruff 0.17، mypy 2.3، pytest 9.1، fastmcp 4.2، huggingface-hub 1.23.
+  httpx 0.28، ruff 0.17، mypy 2.3، pytest 9.1، fastmcp 4.2، huggingface-hub 1.23.
 - **الكتالوج محدَّث إلى ديسمبر 2026** مع أعلام القدرات (`tokens_param`،
   `supports_thinking`، `max_output`) وإبقاء المعرّفات المسحوبة كأسماء بديلة.
   راجع [CHANGELOG.md](CHANGELOG.md).

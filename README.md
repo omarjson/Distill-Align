@@ -65,7 +65,7 @@ Raw Files  ──▶  Ingestion  ──▶  Synthesis  ──▶  Export
 - The repository is **installable again** (the lockfile was stale since 0.1.x), and
   a `Lockfile` workflow keeps `poetry.lock` in step with `pyproject.toml`.
 - Dependencies moved to the **current majors**: Textual 8.2, typer 0.29, pypdf 7.2,
-  httpx 0.29, ruff 0.17, mypy 2.3, pytest 9.1, fastmcp 4.2, huggingface-hub 1.23.
+  httpx 0.28, ruff 0.17, mypy 2.3, pytest 9.1, fastmcp 4.2, huggingface-hub 1.23.
 - The model catalog was refreshed to **December 2026**, with capability flags
   (`tokens_param`, `supports_thinking`, `max_output`) and the retired IDs kept as
   aliases. See [CHANGELOG.md](CHANGELOG.md).

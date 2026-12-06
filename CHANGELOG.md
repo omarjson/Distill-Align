@@ -37,7 +37,7 @@ rewires the model catalog to the December-2026 lineup.
 ### Changed
 
 - **Dependencies moved to the current majors**: Textual 0.58 → 8.2, typer
-  0.26 → 0.29 (vendored Click, pydantic-backed), pypdf 4.3 → 7.2, httpx 0.29,
+  0.26 → 0.29 (vendored Click, pydantic-backed), pypdf 4.3 → 7.2, httpx 0.28,
   ruff 0.9 → 0.17, mypy 1.x → 2.3, pytest 9.1, pytest-cov 5 → 7,
   pytest-benchmark 5.2, fastmcp 2 → 4.2, huggingface-hub 0.23 → 1.23,
   pyarrow 25, numpy 2. Python 3.11–3.14 are supported and tested.

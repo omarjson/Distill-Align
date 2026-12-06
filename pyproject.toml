@@ -34,8 +34,8 @@ rich = ">=14.2.0"
 # Data Validation
 pydantic = ">=2.13.0"
 pydantic-settings = ">=2.14.0"
-# Async HTTP
-httpx = ">=0.29.0"
+# Async HTTP (pytest-httpx pins httpx==0.28.*, so stay on 0.28 until it allows 0.29)
+httpx = ">=0.28,<0.29"
 # PDF Parsing
 pypdf = ">=7.2.0"
 # Logging
@@ -98,7 +98,7 @@ all = [
 pytest = ">=9.1.0"
 pytest-asyncio = ">=1.4.0"
 pytest-cov = ">=7.0.0"
-pytest-httpx = ">=0.36.0"
+pytest-httpx = ">=0.36.2,<0.37"
 pre-commit = ">=3.7.0"
 mypy = ">=2.3.0"
 ruff = ">=0.17.0"
