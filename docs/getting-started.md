@@ -9,18 +9,32 @@ This guide walks you through installing Distill-Align and running your first end
 
 ## Installation
 
-### From PyPI (Recommended)
+Distill-Align is distributed through **GitHub Releases** (there is no PyPI
+package). Pick whichever fits:
+
+### From a release wheel (recommended)
+
+Download the wheel from the [latest release](https://github.com/omarjson/Distill-Align/releases/latest), then:
 
 ```bash
-pip install distill-align
+pip install "distill_align-1.0.0-py3-none-any.whl"
 ```
 
-With optional extras:
+### From the repository
 
 ```bash
-pip install distill-align[parquet]   # Apache Parquet export support
-pip install distill-align[hub]       # HuggingFace Hub integration`n`npip install distill-align[eval]      # Eval harness (DeepEval + RAGAS)`n`npip install distill-align[serve]     # REST API server`n`npip install distill-align[gateway]   # LiteLLM routing
-pip install distill-align[all]       # All optional dependencies
+pip install "git+https://github.com/omarjson/Distill-Align.git"
+```
+
+Optional extras travel with a direct reference:
+
+```bash
+pip install "distill-align[parquet] @ git+https://github.com/omarjson/Distill-Align.git"   # Apache Parquet export
+pip install "distill-align[hub] @ git+https://github.com/omarjson/Distill-Align.git"       # HuggingFace Hub
+pip install "distill-align[eval] @ git+https://github.com/omarjson/Distill-Align.git"      # DeepEval + RAGAS
+pip install "distill-align[serve] @ git+https://github.com/omarjson/Distill-Align.git"     # REST API
+pip install "distill-align[gateway] @ git+https://github.com/omarjson/Distill-Align.git"   # LiteLLM routing
+pip install "distill-align[all] @ git+https://github.com/omarjson/Distill-Align.git"       # every extra
 ```
 
 ### From Source (Development)
@@ -50,10 +64,10 @@ docker compose run distill-align status
 
 ### Package Management
 
-**Update:**
+**Update** (install the newer release wheel, or):
 
 ```bash
-pip install --upgrade distill-align
+pip install --upgrade "git+https://github.com/omarjson/Distill-Align.git"
 ```
 
 **Uninstall:**

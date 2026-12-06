@@ -1,8 +1,8 @@
 """Serve module (Phase 6 lite): FastAPI app factory + MCP tool stubs.
 
-Both servers are optional-dependency only (``pip install distill-align[serve]``).
-Importing this module never requires fastapi/mcp; the factories raise a
-friendly error pointing at the extra when the dep is missing.
+Both servers are optional-dependency only (the ``serve`` and ``mcp`` extras).
+Importing this module never requires fastapi/mcp; the factories raise a friendly
+error naming the extra when the dependency is missing.
 """
 
 from __future__ import annotations
@@ -10,13 +10,17 @@ from __future__ import annotations
 from contextlib import suppress
 from typing import Any
 
+from . import INSTALL_EXTRAS
+
 
 def create_app() -> Any:
     """Create the FastAPI application (lazy import)."""
     try:
         from fastapi import FastAPI
     except ImportError as e:
-        raise ImportError("FastAPI is not installed. Install with: pip install distill-align[serve]") from e
+        raise ImportError(
+            f"FastAPI is not installed. Install the extra with: {INSTALL_EXTRAS.format(extra='serve')}"
+        ) from e
 
     from . import __version__
 
@@ -124,4 +128,6 @@ def create_mcp_server() -> Any:
             return server
         except ImportError:
             continue
-    raise ImportError("No MCP server library installed. Install with: pip install distill-align[mcp]")
+    raise ImportError(
+        f"No MCP server library installed. Install the extra with: {INSTALL_EXTRAS.format(extra='mcp')}"
+    )

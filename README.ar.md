@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/omarjson/Distill-Align/actions/workflows/ci.yml/badge.svg)](https://github.com/omarjson/Distill-Align/actions/workflows/ci.yml)
 [![Docs](https://github.com/omarjson/Distill-Align/actions/workflows/docs.yml/badge.svg)](https://omarjson.github.io/Distill-Align/)
-[![PyPI version](https://img.shields.io/pypi/v/distill-align.svg)](https://pypi.org/project/distill-align/)
+[![Release](https://img.shields.io/github/v/release/omarjson/Distill-Align.svg)](https://github.com/omarjson/Distill-Align/releases/latest)
 [![Security](https://github.com/omarjson/Distill-Align/actions/workflows/security-scan.yml/badge.svg)](https://github.com/omarjson/Distill-Align/actions/workflows/security-scan.yml)
 
 > **Distill-Align: مصنع استخلاص الاستدلال المنظَّم**
@@ -24,7 +24,8 @@
 
 | | |
 |---|---|
-| **الإصدار** | 1.0.0 (أول إصدار على GitHub؛ وحزمة `distill-align` على PyPI) |
+| **الإصدار** | 1.0.0 (أول إصدار على GitHub؛ يُثبَّت من ملفه أو من المستودع) |
+| **التوزيع** | إصدارات GitHub فقط — ملف وِيل وملف مصدري مع كل إصدار (لا حزمة PyPI) |
 | **بايثون** | 3.11 و3.12 و3.13 و3.14 (لينكس، ماك، ويندوز) |
 | **المزوّدون** | 14 مزوّدًا مدمجًا (OpenAI، Anthropic، Gemini، Azure، Ollama، vLLM، Qwen، OpenRouter، LiteLLM، Together، Groq، Mistral، DeepSeek، Cohere) + مزوّدون مخصّصون |
 | **نماذج المعلّمين** | كتالوج واحد (`synthesis/models/catalog.py`) بمعرّفات ديسمبر 2026 وأسعارها ونوافذ سياقها وحالة دعمها — الأمر `distill-align models` |
@@ -72,26 +73,29 @@
 
 ## التثبيت
 
-```bash
-pip install distill-align
+يُوزَّع Distill-Align عبر **إصدارات GitHub** (لا توجد حزمة على PyPI). ثبّت ملف
+الوِيل المرفق بأحدث إصدار، أو ثبّت مباشرة من المستودع:
 
-# إضافات اختيارية
-pip install "distill-align[parquet]"     # تصدير Parquet
-pip install "distill-align[hub]"         # النشر إلى HuggingFace Hub
-pip install "distill-align[pii]"         # تمريرة Presidio فوق النواة النمطية
-pip install "distill-align[embeddings]"  # تقطيع دلالي وإزالة تكرار (numpy)
-pip install "distill-align[gateway]"     # عميل LiteLLM
-pip install "distill-align[eval]"        # DeepEval + RAGAS
-pip install "distill-align[docling]"     # تحليل PDF مع الحفاظ على البنية
-pip install "distill-align[serve]"       # واجهة REST (fastapi + uvicorn)
-pip install "distill-align[mcp]"         # خادم MCP (fastmcp 4)
-pip install "distill-align[all]"         # كل ما سبق
+```bash
+# من ملف الإصدار (نزّله من صفحة الإصدارات أولًا)
+pip install "distill_align-1.0.0-py3-none-any.whl"
+
+# أو مباشرة من المستودع (أحدث نسخة من main)
+pip install "git+https://github.com/omarjson/Distill-Align.git"
+
+# الإضافات الاختيارية تنتقل مع المرجع المباشر
+pip install "distill-align[parquet] @ git+https://github.com/omarjson/Distill-Align.git"
+pip install "distill-align[all] @ git+https://github.com/omarjson/Distill-Align.git"
 ```
+
+الإضافات: `parquet` و`hub` و`pii` و`embeddings` و`gateway` و`eval` و`docling`
+و`serve` و`mcp` و`all`.
 
 ### التحديث والإزالة والتحقق
 
 ```bash
-pip install --upgrade distill-align
+# التحديث من المستودع (أو تثبيت ملف إصدار أحدث)
+pip install --upgrade "git+https://github.com/omarjson/Distill-Align.git"
 pip uninstall distill-align
 
 distill-align --version

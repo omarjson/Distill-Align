@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/omarjson/Distill-Align/actions/workflows/ci.yml/badge.svg)](https://github.com/omarjson/Distill-Align/actions/workflows/ci.yml)
 [![Docs](https://github.com/omarjson/Distill-Align/actions/workflows/docs.yml/badge.svg)](https://omarjson.github.io/Distill-Align/)
-[![PyPI version](https://img.shields.io/pypi/v/distill-align.svg)](https://pypi.org/project/distill-align/)
+[![Release](https://img.shields.io/github/v/release/omarjson/Distill-Align.svg)](https://github.com/omarjson/Distill-Align/releases/latest)
 [![Security](https://github.com/omarjson/Distill-Align/actions/workflows/security-scan.yml/badge.svg)](https://github.com/omarjson/Distill-Align/actions/workflows/security-scan.yml)
 
 > **Distill-Align: The Structured Reasoning Extraction Factory**
@@ -21,7 +21,8 @@
 
 | | |
 |---|---|
-| **Version** | 1.0.0 (first GitHub Release; PyPI `distill-align`) |
+| **Version** | 1.0.0 (first GitHub Release; install from its wheel or from git) |
+| **Distribution** | GitHub Releases only — wheel + sdist attached to each release (no PyPI package) |
 | **Python** | 3.11, 3.12, 3.13, 3.14 (Linux, macOS, Windows) |
 | **Providers** | 14 built-in (OpenAI, Anthropic, Gemini, Azure, Ollama, vLLM, Qwen, OpenRouter, LiteLLM, Together, Groq, Mistral, DeepSeek, Cohere) + custom |
 | **Teacher models** | A single catalog (`synthesis/models/catalog.py`) with December-2026 IDs, prices, context windows and lifecycle status — `distill-align models` |
@@ -72,26 +73,30 @@ Raw Files  ──▶  Ingestion  ──▶  Synthesis  ──▶  Export
 
 ## Installation
 
-```bash
-pip install distill-align
+Distill-Align is distributed through **GitHub Releases** (there is no PyPI
+package). Install the wheel attached to the latest release, or straight from the
+repository:
 
-# Optional extras
-pip install "distill-align[parquet]"     # Parquet export (pyarrow)
-pip install "distill-align[hub]"         # HuggingFace Hub publishing
-pip install "distill-align[pii]"         # Presidio NER pass on top of the regex core
-pip install "distill-align[embeddings]"  # semantic chunking / cosine dedup (numpy)
-pip install "distill-align[gateway]"     # LiteLLM proxy client
-pip install "distill-align[eval]"        # DeepEval + RAGAS harness
-pip install "distill-align[docling]"     # structure-preserving PDF parsing
-pip install "distill-align[serve]"       # REST API (fastapi + uvicorn)
-pip install "distill-align[mcp]"         # MCP server (fastmcp 4)
-pip install "distill-align[all]"         # everything above
+```bash
+# From the release wheel (download it from the Releases page first)
+pip install "distill_align-1.0.0-py3-none-any.whl"
+
+# Or straight from the repository (latest main)
+pip install "git+https://github.com/omarjson/Distill-Align.git"
+
+# Optional extras travel with a direct reference
+pip install "distill-align[parquet] @ git+https://github.com/omarjson/Distill-Align.git"
+pip install "distill-align[all] @ git+https://github.com/omarjson/Distill-Align.git"
 ```
+
+Extras: `parquet`, `hub`, `pii`, `embeddings`, `gateway`, `eval`, `docling`,
+`serve`, `mcp`, and `all`.
 
 ### Update / uninstall / verify
 
 ```bash
-pip install --upgrade distill-align
+# Update from the repository (or install the newer release wheel)
+pip install --upgrade "git+https://github.com/omarjson/Distill-Align.git"
 pip uninstall distill-align
 
 distill-align --version

@@ -7,7 +7,7 @@ See also: [CHANGELOG.md](https://github.com/omarjson/Distill-Align/blob/main/CHA
 ## [1.0.0] - 2026-12-15
 
 First stable release and first GitHub Release (it bundles the unpublished 0.2.0
-and 0.3.0 work — PyPI only ever had 0.1.1).
+and 0.3.0 work; the PyPI package was dropped in favour of release wheels).
 
 - **Installable again**: the lockfile was generated from the 0.1.x manifest, so
   every CI job failed at install. It is regenerated, and a `Lockfile` workflow
@@ -24,9 +24,13 @@ and 0.3.0 work — PyPI only ever had 0.1.1).
   wrong token-limit key for `gpt-6.x`, and duplicate catalog rows are gone.
 - **`distill-align models`** prints the catalog (`--provider`, `--legacy`).
 - **Docs**: new [Architecture](architecture.md) and [Testing](testing.md) pages,
-  testing screenshots generated from real TUI/CLI runs, one owner
-  (`omarjson/Distill-Align`) everywhere, so the docs site and PyPI publishing
-  finally point at the right repository.
+  testing screenshots generated from real TUI/CLI runs, and one owner
+  (`omarjson/Distill-Align`) everywhere, so the docs site finally points at the
+  right repository.
+- **Distribution**: PyPI gone. `Release` builds the wheel and sdist, smoke-tests
+  the wheel, and attaches both to a GitHub Release; install from that wheel or
+  with `pip install "git+https://github.com/omarjson/Distill-Align.git"`. The
+  update check reads the latest release instead of the PyPI index.
 - **CI**: caching, `poetry check`, Python 3.14, a screenshots job, a coverage
   artifact, current Actions versions.
 

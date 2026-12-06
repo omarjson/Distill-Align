@@ -105,13 +105,11 @@ class ParquetFormatter(BaseFormatter):
 
     .. note::
 
-       This formatter requires the ``pyarrow`` package. Install it with::
-
-           pip install distill-align[parquet]
-
-       or manually::
+       This formatter requires the ``pyarrow`` package::
 
            pip install pyarrow
+
+       or install the ``parquet`` extra from the repository.
     """
 
     def __init__(self, output_dir: str | Path):
@@ -125,7 +123,8 @@ class ParquetFormatter(BaseFormatter):
         super().__init__(output_dir)
         if not _HAS_PYARROW:
             raise FormatError(
-                "pyarrow is required for Parquet export. Install it with: pip install distill-align[parquet]"
+                "pyarrow is required for Parquet export. Install it with: pip install pyarrow "
+                "(or install the 'parquet' extra from the repository)"
             )
 
     def format(

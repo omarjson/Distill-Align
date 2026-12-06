@@ -70,7 +70,7 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/omarjson/Distill-Align
-    - icon: fontawesome/brands/python
-      link: https://pypi.org/project/distill-align/
+    - icon: fontawesome/solid/tag
+      link: https://github.com/omarjson/Distill-Align/releases
     - icon: fontawesome/solid/globe
       link: https://omar.com.ly/

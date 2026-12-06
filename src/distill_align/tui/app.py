@@ -52,7 +52,7 @@ from ..core.cache import CacheManager
 from ..core.checkpoint import CheckpointManager
 from ..core.config_file import find_config_file, generate_default_config, load_config
 from ..core.json_utils import safe_json_load
-from ..core.update_checker import check_pypi_version
+from ..core.update_checker import RELEASES_PAGE, check_latest_version
 from ..synthesis.models.registry import get as get_provider_info
 from ..synthesis.models.registry import list_select_choices
 
@@ -1334,8 +1334,8 @@ class DistillAlignApp(App):
         self.push_screen(HelpOverlay())
 
     def _check_update_worker(self) -> None:
-        """Worker thread: check PyPI for a newer version and notify if available."""
-        latest = check_pypi_version()
+        """Worker thread: check GitHub Releases for a newer version."""
+        latest = check_latest_version()
         if latest:
             self.call_from_thread(self._show_update_notification, latest)
 
@@ -1343,10 +1343,10 @@ class DistillAlignApp(App):
         """Show update notification on the main thread."""
         log_view = self.query_one("#log-view", RichLog)
         log_view.write(
-            f"[yellow]⚠ Update available: v{__version__} → v{latest}. Run: pip install --upgrade distill-align[/yellow]"
+            f"[yellow]⚠ Update available: v{__version__} → v{latest}. Download it from {RELEASES_PAGE}[/yellow]"
         )
         self.notify(
-            f"Update available: v{__version__} → v{latest}",
+            f"Update available: v{__version__} → v{latest} — see Releases",
             timeout=8,
         )
 

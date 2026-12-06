@@ -31,7 +31,7 @@ from .. import __version__
 from ..core.config_file import find_config_file, generate_default_config, load_config
 from ..core.logging import setup_logging
 from ..core.schemas import ExportConfig, IngestionConfig, SynthesisConfig
-from ..core.update_checker import check_pypi_version
+from ..core.update_checker import RELEASES_PAGE, check_latest_version
 
 # Main Typer app
 app = typer.Typer(
@@ -64,13 +64,13 @@ def main(
     setup_logging(log_level=log_level, log_file=log_file, log_format=log_format)
     ctx.obj = {"config_file": config_file}
 
-    # Async-free PyPI update check (fast, silent on failure)
+    # Async-free release update check (fast, silent on failure)
     try:
-        latest = check_pypi_version()
+        latest = check_latest_version()
         if latest:
             console.print(
                 f"[yellow]⚠ Update available: v{__version__} → v{latest}. "
-                "Run: pip install --upgrade distill-align[/yellow]"
+                f"Download it from {RELEASES_PAGE}[/yellow]"
             )
     except Exception:
         pass  # never crash the CLI
@@ -460,7 +460,9 @@ def serve(
     try:
         import uvicorn  # type: ignore[import-not-found]
     except ImportError as e:
-        console.print("[red]uvicorn is not installed. Install with: pip install distill-align[serve][/red]")
+        from .. import INSTALL_EXTRAS
+
+        console.print(f"[red]uvicorn is not installed. Install the extra with: {INSTALL_EXTRAS.format(extra='serve')}[/red]")
         raise typer.Exit(1) from e
     console.print(Panel.fit(f"🚀 Serving Distill-Align on http://{host}:{port}", style="bold green"))
     uvicorn.run(create_app(), host=host, port=port)

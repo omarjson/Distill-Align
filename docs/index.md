@@ -6,7 +6,7 @@ Generate high-quality fine-tuning datasets from raw domain data using frontier r
 
 <div class="grid cards" markdown>
 
-- :material-download: **Install** — `pip install distill-align`
+- :material-download: **Install** — from [GitHub Releases](https://github.com/omarjson/Distill-Align/releases/latest)
 - :material-github: **Source** — [github.com/omarjson/Distill-Align](https://github.com/omarjson/Distill-Align)
 - :material-tag: **Version** — 1.0.0
 - :material-license: **License** — MIT
@@ -28,8 +28,8 @@ Raw Files  ──▶  Ingestion  ──▶  Synthesis  ──▶  Export
 ## Quick Example
 
 ```bash
-# 1. Install
-pip install distill-align
+# 1. Install (wheel from the latest release, or from the repository)
+pip install "git+https://github.com/omarjson/Distill-Align.git"
 
 # 2. Set API key
 export OPENAI_API_KEY=sk-...

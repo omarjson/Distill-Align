@@ -54,7 +54,7 @@ distill-align export --input conversations.json --format sharegpt --output-dir .
 
 ```bash
 # Requires pyarrow
-pip install distill-align[parquet]
+pip install pyarrow
 
 distill-align export --input conversations.json --format parquet --output-dir ./output
 ```
@@ -133,7 +133,7 @@ Ideal for high-volume datasets and streaming pipelines.
 Apache Parquet columnar format for efficient storage and processing:
 
 ```bash
-pip install distill-align[parquet]
+pip install pyarrow
 distill-align export --input conversations.json --format parquet
 ```
 

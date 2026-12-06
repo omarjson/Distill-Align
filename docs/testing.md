@@ -45,8 +45,8 @@ plain `pytest` stays fast and never writes files.
   `max_completion_tokens`, retries, 429 handling) without network access.
 - **The synthesis pipeline in the TUI tests** — `SynthesisPipeline.synthesize_batch`
   is monkeypatched; the TUI still exercises its workers, tabs and result tables.
-- **External services** — HuggingFace Hub publishing, the PyPI update check and
-  telemetry are best-effort code paths and are not contacted by tests.
+- **External services** — HuggingFace Hub publishing, the GitHub Releases update
+  check and telemetry are best-effort code paths and are not contacted by tests.
 
 Real things: file loading, chunking, conversation assembly, formatting,
 validation, preference generation, cost accounting (tiktoken), cache and

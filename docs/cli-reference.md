@@ -99,7 +99,7 @@ distill-align export INPUT [OPTIONS]
   --split              Split into train/val/test
   --card               Generate dataset card
 
-Note: parquet format requires `pip install distill-align[parquet]` or `pip install pyarrow`.
+Note: parquet format requires `pip install pyarrow` (the `parquet` extra pulls it in).
 ```
 
 ### `distill-align validate`
@@ -128,7 +128,7 @@ distill-align evaluate INPUT [OPTIONS]
 
 ### `distill-align serve`
 
-Serve the REST API (`pip install distill-align[serve]`).
+Serve the REST API (needs the `serve` extra: `fastapi` + `uvicorn`).
 
 ```bash
 distill-align serve [--host 127.0.0.1] [--port 8000]

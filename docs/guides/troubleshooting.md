@@ -4,7 +4,7 @@ Common issues and their solutions when working with Distill-Align.
 
 ## Installation
 
-### `pip install distill-align` fails
+### Installing Distill-Align fails
 
 **Cause:** Python version too old or pip not updated.
 
@@ -15,8 +15,8 @@ python --version
 # Update pip
 pip install --upgrade pip
 
-# Try again
-pip install distill-align
+# Try again (release wheel, or straight from the repository)
+pip install "git+https://github.com/omarjson/Distill-Align.git"
 ```
 
 ### Poetry dependency resolution fails
@@ -24,8 +24,8 @@ pip install distill-align
 **Cause:** Conflicting dependency versions.
 
 ```bash
-# Clear Poetry cache
-poetry cache clear --all pypi
+# Clear Poetry's package cache
+poetry cache clear --all
 
 # Regenerate lock file
 poetry lock
@@ -187,9 +187,9 @@ distill-align synthesize \
 **Cause:** Parquet export requires the `pyarrow` package.
 
 ```bash
-pip install distill-align[parquet]
-# or
 pip install pyarrow
+# or install the extra from the repository
+pip install "distill-align[parquet] @ git+https://github.com/omarjson/Distill-Align.git"
 ```
 
 ### Export produces empty files

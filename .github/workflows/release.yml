@@ -12,16 +12,12 @@ on:
         default: "v1.0.0"
 
 permissions:
-  contents: write  # create the tag / GitHub Release
-  id-token: write  # PyPI trusted publishing
+  contents: write  # create the tag and the GitHub Release
 
 jobs:
-  publish:
-    name: Test, build and publish
+  release:
+    name: Test, build and release
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/p/distill-align
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
@@ -58,10 +54,13 @@ jobs:
       - name: Build package
         run: poetry build
 
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          packages-dir: dist/
+      - name: Smoke-test the built wheel
+        # The wheel attached to the release must install and run on its own.
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install --no-input dist/*.whl
+          /tmp/smoke/bin/distill-align --help
+          /tmp/smoke/bin/distill-align version
 
       - name: Compose release notes
         run: |

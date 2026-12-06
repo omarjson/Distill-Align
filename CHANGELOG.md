@@ -9,8 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [1.0.0] - 2026-12-15
 
 First stable release and first GitHub Release. It bundles the unpublished 0.2.0
-and 0.3.0 work (PyPI only ever had 0.1.1), rebuilds the dependency set, and
-rewires the model catalog to the December-2026 lineup.
+and 0.3.0 work, drops the PyPI package in favour of release wheels, rebuilds
+the dependency set, and rewires the model catalog to the December-2026 lineup.
 
 ### Fixed
 
@@ -30,8 +30,7 @@ rewires the model catalog to the December-2026 lineup.
   the catalog's production default (`DEFAULT_MODEL`).
 - Documentation, `mkdocs.yml`, `CITATION.cff`, the dataset card and the gateway
   headers pointed at three different owners (`o69dn`, `omargargoum`); everything
-  now says `omarjson/Distill-Align`, which fixes the 404 docs site and the PyPI
-  trusted-publisher mismatch.
+  now says `omarjson/Distill-Align`, which fixes the 404 documentation site.
 - `docs/guides/contributing.md` referenced a test file that does not exist.
 
 ### Changed
@@ -48,6 +47,18 @@ rewires the model catalog to the December-2026 lineup.
   artifact, and Actions moved to `checkout@v7`, `upload-artifact@v7`,
   `download-artifact@v8`, `upload-pages-artifact@v5`, `codeql-action@v4`,
   `dependency-review-action@v5`.
+
+### Removed
+
+- **PyPI packaging and publishing.** The package is distributed through GitHub
+  Releases only: the `Release` workflow builds the wheel and sdist, smoke-tests the
+  wheel, and attaches both to the release (no `pypa/gh-action-pypi-publish`, no
+  trusted publisher, no `make publish`). Install from a release wheel or with
+  `pip install "git+https://github.com/omarjson/Distill-Align.git"`; extras use a
+  direct reference. The PyPI version badge and the PyPI links in the docs are gone.
+- **The PyPI update check.** `check_pypi_version()` became
+  `check_latest_version()`, which reads the latest GitHub Release, and the CLI/TUI
+  messages point at the Releases page instead of `pip install --upgrade`.
 
 ### Added
 
@@ -134,7 +145,7 @@ Revival release: 2026 model/practice modernization. Fully backwards-compatible
 - **Platform (lite)**: `serve.py` (FastAPI factory + MCP tools), `distill-align serve` command,
   OTel-compatible `telemetry.span` hook; new extras: pii/embeddings/gateway/eval/docling/serve/mcp
 - **PII**: Anthropic/OpenAI/OpenRouter key patterns, Luhn validation for credit cards,
-  optional Presidio NER pass (`distill-align[pii]`)
+  optional Presidio NER pass (`pii` extra)
 - **Cache**: canonical `make_canonical_key`/`make_key_for_item` (immune to dict ordering);
   worker uses canonical keys (legacy `make_key` kept)
 

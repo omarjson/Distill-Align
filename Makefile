@@ -1,4 +1,4 @@
-.PHONY: help install install-all install-dev lock test test-unit test-integration test-bench test-property screenshots lint format type-check clean build publish docs docs-serve pre-commit check
+.PHONY: help install install-all install-dev lock test test-unit test-integration test-bench test-property screenshots lint format type-check clean build docs docs-serve pre-commit check
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -68,11 +68,8 @@ for p in pathlib.Path('.').rglob('*.egg'):
     print(f'Removed {p}')
 "
 
-build: ## Build package
+build: ## Build the wheel and sdist (attach them to a GitHub Release)
 	poetry build
-
-publish: ## Publish to PyPI
-	poetry publish
 
 docs: ## Build documentation
 	poetry run mkdocs build
