@@ -68,7 +68,7 @@ class SynthesisFileConfig(BaseModel):
     """Synthesis configuration from file."""
 
     provider: str = "openai"
-    model: str = "gpt-5-mini"
+    model: str = "gpt-6.1-terra"
     base_url: str | None = None
     api_key: str | None = None
     max_concurrency: int = 5
@@ -119,7 +119,7 @@ class DistillAlignConfig(BaseModel):
 
 # Default config template for init wizard
 DEFAULT_CONFIG_TEMPLATE = """# Distill-Align Configuration
-# See https://github.com/o69dn/Distill-Align for documentation
+# See https://github.com/omarjson/Distill-Align for documentation
 
 project:
   name: "{project_name}"
@@ -138,7 +138,7 @@ ingestion:
 
 synthesis:
   provider: openai        # openai, anthropic, gemini, azure, ollama, vllm, qwen, openrouter, deepseek, mistral
-  model: gpt-5-mini       # e.g. gpt-5.6-terra, claude-sonnet-5, gemini-3.5-flash, qwen3-max, deepseek-v4-flash
+  model: gpt-6.1-terra     # e.g. gpt-6.2-sol, claude-sonnet-5-5, gemini-4-hydrogen, qwen3.8-flash, deepseek-flash
   # base_url: http://localhost:11434  # For Ollama/vLLM
   # api_key: sk-...                    # Or set OPENAI_API_KEY env var
   max_concurrency: 5

@@ -10,6 +10,7 @@ import httpx
 
 from ...core.exceptions import LLMClientError, RateLimitError
 from .base import BaseLLMClient, LLMMessage, LLMResponse
+from .catalog import PROVIDER_DEFAULTS
 
 
 class AnthropicClient(BaseLLMClient):
@@ -22,7 +23,7 @@ class AnthropicClient(BaseLLMClient):
         self,
         base_url: str = "https://api.anthropic.com/v1",
         api_key: str | None = None,
-        model: str = "claude-sonnet-5",
+        model: str = PROVIDER_DEFAULTS["anthropic"],
         timeout: float = 120.0,
         max_retries: int = 3,
         anthropic_version: str = "2023-06-01",

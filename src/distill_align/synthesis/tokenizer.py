@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     import tiktoken  # type: ignore[import-not-found]
 
 # Pricing per 1M tokens (USD). Single source of truth lives in
-# synthesis/models/catalog.py (Sep-2026 model IDs, context windows, status).
+# synthesis/models/catalog.py (Dec-2026 model IDs, context windows, status).
 # Kept here as an alias so existing imports keep working.
 from .models import catalog as _catalog
 from .models.catalog import pricing_table
@@ -33,6 +33,10 @@ AZURE_DEPLOYMENT_PREFIXES = ("gpt-", "o1", "o3", "o4")
 
 # Model to tiktoken encoding mapping
 MODEL_ENCODING_MAP: dict[str, str] = {
+    "gpt-6.2-astra": "o200k_base",
+    "gpt-6.2-sol": "o200k_base",
+    "gpt-6.1-terra": "o200k_base",
+    "gpt-6-luna": "o200k_base",
     "gpt-5.6-sol": "o200k_base",
     "gpt-5.6-terra": "o200k_base",
     "gpt-5.6-luna": "o200k_base",
@@ -62,12 +66,29 @@ MODEL_ENCODING_MAP: dict[str, str] = {
     "gemini-3-pro": "o200k_base",
     "gemini-3.5-flash": "o200k_base",
     "gemini-3.8-flash": "o200k_base",
+    "gemini-3.6-flash": "o200k_base",
+    "gemini-4-carbon": "o200k_base",
+    "gemini-4-neon": "o200k_base",
+    "gemini-4-hydrogen": "o200k_base",
     "claude-sonnet-4": "cl100k_base",
     "claude-sonnet-5": "cl100k_base",
+    "claude-sonnet-5-5": "cl100k_base",
     "claude-opus-4-8": "cl100k_base",
+    "claude-opus-5-5": "cl100k_base",
     "claude-fable-5": "cl100k_base",
+    "claude-fable-5-2": "cl100k_base",
     "claude-haiku-4-5": "cl100k_base",
+    "claude-haiku-5-5": "cl100k_base",
     "claude-3-5-sonnet": "cl100k_base",
+    "deepseek-flash": "cl100k_base",
+    "deepseek-v4-pro": "cl100k_base",
+    "deepseek-v4-flash": "cl100k_base",
+    "qwen3.8-flash": "cl100k_base",
+    "qwen3.8-max": "cl100k_base",
+    "qwen3.7-plus": "cl100k_base",
+    "qwen3-max": "cl100k_base",
+    "mistral-large-latest": "cl100k_base",
+    "mistral-small-latest": "cl100k_base",
 }
 
 
@@ -100,7 +121,7 @@ class Tokenizer:
     to character-based estimation for other models.
     """
 
-    def __init__(self, model: str = "gpt-5-mini"):
+    def __init__(self, model: str = _catalog.PROVIDER_DEFAULTS["openai"]):
         """
         Initialize the tokenizer.
 
@@ -225,7 +246,7 @@ class Tokenizer:
         if model in MODEL_PRICING:
             return MODEL_PRICING[model]
 
-        # Gateway-style ids: "openai/gpt-5-mini", "anthropic/claude-sonnet-5",
+        # Gateway-style ids: "openai/gpt-6.1-terra", "anthropic/claude-sonnet-5-5",
         # "meta-llama/Llama-4-Scout...:free" → try trailing segment + lower variants
         candidates: list[str] = [model]
         for sep in ("/", ":", "@"):

@@ -107,7 +107,7 @@ def register_builtins() -> None:
     """Register the built-in providers shipped with Distill-Align.
 
     Per-provider ``default_model`` values track :mod:`catalog.PROVIDER_DEFAULTS`
-    (Sep-2026 production defaults). Safe to call multiple times — idempotent.
+    (Dec-2026 production defaults). Safe to call multiple times — idempotent.
     """
     # Avoid double-registration
     if "openai" in _registry:

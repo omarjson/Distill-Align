@@ -162,7 +162,7 @@ def synthesize(
     input: str = typer.Argument(..., help="Input chunks JSON file"),
     output: str = typer.Option("./conversations.json", "--output", "-o", help="Output file path"),
     provider: str = typer.Option("openai", "--provider", "-p", help="LLM provider"),
-    model: str = typer.Option("gpt-5-mini", "--model", "-m", help="Model name"),
+    model: str = typer.Option("gpt-6.1-terra", "--model", "-m", help="Model name (defaults taken from the catalog)"),
     base_url: str | None = typer.Option(None, "--base-url", help="API base URL"),
     api_key: str | None = typer.Option(None, "--api-key", help="API key (or use env var)"),
     concurrency: int = typer.Option(5, "--concurrency", "-c", help="Max concurrent requests"),
@@ -656,6 +656,50 @@ def version():
     from .. import __version__
 
     console.print(f"distill-align v{__version__}")
+
+
+@app.command()
+def models(
+    provider: str | None = typer.Option(None, "--provider", "-p", help="Only this provider"),
+    include_legacy: bool = typer.Option(False, "--legacy", help="Include legacy (retired) models"),
+):
+    """List the model catalog: IDs, prices, context windows, lifecycle."""
+    from ..synthesis.models.catalog import MODEL_CATALOG
+
+    table = Table(title="Model catalog — USD per 1M tokens")
+    table.add_column("Model", style="cyan", no_wrap=True)
+    table.add_column("Provider", style="magenta")
+    table.add_column("Status", style="green")
+    table.add_column("Input", justify="right")
+    table.add_column("Output", justify="right")
+    table.add_column("Context", justify="right")
+    table.add_column("Source", style="dim")
+
+    rows = [
+        (model_id, info)
+        for model_id, info in MODEL_CATALOG.items()
+        if (provider is None or info.get("provider") == provider)
+        and (include_legacy or info.get("status") != "legacy")
+    ]
+    for model_id, info in rows:
+        table.add_row(
+            model_id,
+            str(info.get("provider", "")),
+            str(info.get("status", "")),
+            f"${info.get('input', 0.0):.2f}",
+            f"${info.get('output', 0.0):.2f}",
+            str(info.get("context", "")),
+            str(info.get("source", "")),
+        )
+
+    if not rows:
+        console.print(f"[yellow]No models matched provider={provider!r}.[/yellow]")
+        raise typer.Exit(1)
+    console.print(table)
+    console.print(
+        f"[dim]{len(rows)} models · provider={provider or 'all'} · legacy={include_legacy} "
+        "· source: distill_align.synthesis.models.catalog[/dim]"
+    )
 
 
 def entry_point() -> None:

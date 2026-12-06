@@ -93,6 +93,26 @@ MCP_TOOLS = {
 }
 
 
+def _register_tool(server: Any, name: str, fn: Any) -> None:
+    """Register *fn* on *server* across FastMCP 2/3/4 and ``mcp.server.fastmcp``.
+
+    FastMCP 4 replaced the ``server.tool(fn, name=...)`` call form with a
+    decorator factory plus ``add_tool``; try every known form so the server
+    keeps working on whichever major the extra installed.
+    """
+    description = None
+    if fn.__doc__:
+        description = fn.__doc__.strip().splitlines()[0]
+    with suppress(Exception):
+        server.add_tool(fn, name=name, description=description)
+        return
+    with suppress(Exception):
+        server.tool(name=name, description=description)(fn)
+        return
+    with suppress(Exception):
+        server.tool(fn, name=name)
+
+
 def create_mcp_server() -> Any:
     """Create an MCP server via fastmcp/mcp if installed."""
     for mod_name, cls_name in (("fastmcp", "FastMCP"), ("mcp.server.fastmcp", "FastMCP")):
@@ -100,8 +120,7 @@ def create_mcp_server() -> Any:
             mod = __import__(mod_name, fromlist=[cls_name])
             server = getattr(mod, cls_name)("distill-align")
             for name, fn in MCP_TOOLS.items():
-                with suppress(Exception):
-                    server.tool(fn, name=name)
+                _register_tool(server, name, fn)
             return server
         except ImportError:
             continue

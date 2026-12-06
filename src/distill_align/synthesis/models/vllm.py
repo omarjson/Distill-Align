@@ -7,6 +7,7 @@ Supports vLLM server for high-performance local inference.
 from typing import Any
 
 from ...core.exceptions import LLMClientError
+from .catalog import PROVIDER_DEFAULTS
 from .openai import OpenAIClient
 
 
@@ -21,7 +22,7 @@ class VLLMClient(OpenAIClient):
     def __init__(
         self,
         base_url: str = "http://localhost:8000/v1",
-        model: str = "default",
+        model: str = PROVIDER_DEFAULTS["vllm"],
         timeout: float = 120.0,
         max_retries: int = 3,
     ):

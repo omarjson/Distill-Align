@@ -10,6 +10,7 @@ from typing import Any
 from loguru import logger
 
 from ..core.schemas import ConversationSchema
+from ..synthesis.models.catalog import PROVIDER_DEFAULTS
 from .validator import ValidationReport
 
 DATASET_CARD_TEMPLATE = """---
@@ -34,7 +35,7 @@ tags:
 
 {description}
 
-This dataset was generated using [Distill-Align](https://github.com/o69dn/Distill-Align), an open-source toolchain for generating high-quality fine-tuning datasets from raw domain data.
+This dataset was generated using [Distill-Align](https://github.com/omarjson/Distill-Align), an open-source toolchain for generating high-quality fine-tuning datasets from raw domain data.
 
 ## Dataset Statistics
 
@@ -82,7 +83,7 @@ If you use this dataset, please cite Distill-Align:
   title = {{Distill-Align: The Structured Reasoning Extraction Factory}},
   author = {{Distill-Align Contributors}},
   year = {{2024}},
-  url = {{https://github.com/o69dn/Distill-Align}}
+  url = {{https://github.com/omarjson/Distill-Align}}
 }}
 ```
 
@@ -176,7 +177,7 @@ class DatasetCardGenerator:
         # Synthesis config
         cfg = config or {}
         provider = cfg.get("provider", "openai")
-        model = cfg.get("model", "gpt-5-mini")
+        model = cfg.get("model", PROVIDER_DEFAULTS["openai"])
         temperature = cfg.get("temperature", 0.7)
         socratic = cfg.get("socratic", True)
         scaffold = cfg.get("scaffold", True)
