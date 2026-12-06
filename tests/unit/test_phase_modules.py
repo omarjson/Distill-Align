@@ -394,60 +394,47 @@ class TestTokenizer:
         assert "$" in report
 
     def test_multi_provider_pricing(self):
-        """Verify pricing exists for key models (legacy + Sep-2026 current)."""
-        models_to_check = [
-            "gpt-4o",
-            "gpt-4o-mini",
-            "gpt-4.1",
-            "claude-3-5-sonnet",
-            "claude-sonnet-4-20250514",
-            "gemini-2.0-flash",
-            "gemini-2.5-pro",
-            "o1",
-            "o3-mini",
-            "o4-mini",
-            "llama3.1",
-            "deepseek-r1",
-            # Sep-2026 current generation
-            "gpt-5.6-sol",
-            "gpt-5.6-terra",
-            "gpt-5.6-luna",
-            "gpt-5-mini",
-            "claude-fable-5",
-            "claude-opus-4-8",
-            "claude-sonnet-5",
-            "claude-haiku-4-5",
-            "gemini-3.5-flash",
-            "gemini-3.8-flash",
-            "qwen3-max",
-            "qwen3-coder-next",
-            "deepseek-v4-flash",
-            "mistral-large-latest",
-            "llama4:scout",
-        ]
-        for model in models_to_check:
+        """Pricing resolves for every row in the catalog (legacy + current)."""
+        from distill_align.synthesis.models.catalog import MODEL_CATALOG
+
+        for model in MODEL_CATALOG:
             pricing = Tokenizer._resolve_pricing(model)
             assert "input" in pricing
             assert "output" in pricing
 
-    def test_sep2026_pricing_values(self):
-        """Spot-check official Sep-2026 prices used for cost reports."""
-        assert Tokenizer._resolve_pricing("gpt-5.6-sol") == {"input": 4.00, "output": 20.00}
-        assert Tokenizer._resolve_pricing("gpt-5.6-terra") == {"input": 2.00, "output": 12.00}
-        assert Tokenizer._resolve_pricing("claude-sonnet-5") == {"input": 2.00, "output": 10.00}
-        assert Tokenizer._resolve_pricing("claude-opus-4-8") == {"input": 5.00, "output": 25.00}
-        assert Tokenizer._resolve_pricing("claude-fable-5") == {"input": 10.00, "output": 50.00}
-        assert Tokenizer._resolve_pricing("claude-haiku-4-5") == {"input": 1.00, "output": 5.00}
-        assert Tokenizer._resolve_pricing("deepseek-v4-flash") == {"input": 0.14, "output": 0.28}
+    def test_catalog_pricing_values(self):
+        """Cost reports read the official catalog prices (not stale copies)."""
+        from distill_align.synthesis.models.catalog import MODEL_CATALOG
+
+        for model in (
+            "gpt-6.2-astra",
+            "gpt-6.2-sol",
+            "gpt-6.1-terra",
+            "gpt-6-luna",
+            "claude-fable-5-2",
+            "claude-opus-5-5",
+            "claude-sonnet-5-5",
+            "claude-haiku-5-5",
+            "gemini-4-hydrogen",
+            "deepseek-flash",
+            "mistral-large-latest",
+        ):
+            row = MODEL_CATALOG[model]
+            assert Tokenizer._resolve_pricing(model) == {"input": row["input"], "output": row["output"]}
+
+        # Pin a couple of vendor-published prices so a bad edit cannot pass.
+        assert Tokenizer._resolve_pricing("gpt-6.2-sol") == {"input": 2.00, "output": 10.00}
+        assert Tokenizer._resolve_pricing("claude-sonnet-5-5") == {"input": 2.00, "output": 10.00}
 
     def test_catalog_aliases(self):
-        """Legacy ids resolve to their 2026 successors."""
-        from distill_align.synthesis.models.catalog import resolve_alias
+        """Legacy ids resolve to their current successors."""
+        from distill_align.synthesis.models.catalog import PROVIDER_DEFAULTS, resolve_alias
 
-        assert resolve_alias("gpt-4o") == "gpt-5-mini"
-        assert resolve_alias("claude-sonnet-4-20250514") == "claude-sonnet-5"
-        assert resolve_alias("gemini-2.0-flash") == "gemini-3.5-flash"
-        assert resolve_alias("gpt-5-mini") == "gpt-5-mini"
+        assert resolve_alias("gpt-4o") == PROVIDER_DEFAULTS["openai"]
+        assert resolve_alias("claude-sonnet-4-20250514") == "claude-sonnet-5-5"
+        assert resolve_alias("gemini-2.5-flash") == "gemini-3.5-flash-lite"
+        assert resolve_alias("deepseek-v4-flash") == "deepseek-flash"
+        assert resolve_alias("gpt-6.1-terra") == "gpt-6.1-terra"
 
     def test_reset_stats(self):
         tokenizer = Tokenizer(model="gpt-4o")
@@ -572,11 +559,12 @@ class TestPipelineCostStats:
 
     def test_pipeline_has_tokenizer(self):
         """SynthesisPipeline should have a Tokenizer for cost tracking."""
+        from distill_align.synthesis.models.catalog import PROVIDER_DEFAULTS
         from distill_align.synthesis.pipeline import SynthesisPipeline
 
         pipeline = SynthesisPipeline(use_cache=False)
         assert pipeline._tokenizer is not None
-        assert pipeline._tokenizer.model == "gpt-5-mini"  # default model
+        assert pipeline._tokenizer.model == PROVIDER_DEFAULTS["openai"]  # default model
 
     def test_pipeline_exposes_cost_stats(self):
         """Pipeline should expose get_cost_stats()."""
@@ -589,12 +577,13 @@ class TestPipelineCostStats:
 
     def test_pipeline_cost_report(self):
         """Pipeline should generate a human-readable cost report."""
+        from distill_align.synthesis.models.catalog import PROVIDER_DEFAULTS
         from distill_align.synthesis.pipeline import SynthesisPipeline
 
         pipeline = SynthesisPipeline(use_cache=False)
         report = pipeline.get_cost_report()
         assert "Cost Report" in report
-        assert "gpt-5-mini" in report
+        assert PROVIDER_DEFAULTS["openai"] in report
 
     def test_pipeline_reset_cost_stats(self):
         """Pipeline should allow resetting cost stats."""

@@ -22,6 +22,40 @@ class TestCLIVersion:
         assert "v" in result.stdout
 
 
+class TestCLIModels:
+    """Tests for the models command (catalog passthrough)."""
+
+    @staticmethod
+    def _expected(provider: str | None = None, include_legacy: bool = False) -> int:
+        from distill_align.synthesis.models.catalog import MODEL_CATALOG
+
+        return len(
+            [
+                info
+                for info in MODEL_CATALOG.values()
+                if (provider is None or info.get("provider") == provider)
+                and (include_legacy or info.get("status") != "legacy")
+            ]
+        )
+
+    def test_models_lists_current_models(self):
+        result = runner.invoke(app, ["models"])
+        assert result.exit_code == 0
+        assert f"{self._expected()} models" in result.stdout
+        assert "legacy=False" in result.stdout
+
+    def test_models_provider_filter_and_legacy(self):
+        result = runner.invoke(app, ["models", "--provider", "anthropic", "--legacy"])
+        assert result.exit_code == 0
+        assert f"{self._expected('anthropic', include_legacy=True)} models" in result.stdout
+        assert "provider=anthropic" in result.stdout
+        assert "legacy=True" in result.stdout
+
+    def test_models_rejects_unknown_provider(self):
+        result = runner.invoke(app, ["models", "--provider", "nope"])
+        assert result.exit_code == 1
+
+
 class TestCLIStatus:
     """Tests for the status command."""
 

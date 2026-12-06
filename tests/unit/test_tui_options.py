@@ -51,6 +51,7 @@ class TestOptionHelpers:
         assert not validate_chunker("nonexistent-chunker")
 
     def test_provider_choices_cover_registry(self):
+        from distill_align.synthesis.models.catalog import PROVIDER_DEFAULTS
         from distill_align.synthesis.models.registry import list_names
         from distill_align.tui.options import default_model_for, provider_choices
 
@@ -58,13 +59,10 @@ class TestOptionHelpers:
         assert set(values) == set(list_names())
         for expected in ("openai", "anthropic", "gemini", "qwen", "openrouter", "deepseek", "mistral", "ollama"):
             assert expected in values
-        # Catalog production defaults (Sep-2026 refresh)
-        assert default_model_for("openai") == "gpt-5-mini"
-        assert default_model_for("anthropic") == "claude-sonnet-5"
-        assert default_model_for("gemini") == "gemini-3.5-flash"
-        assert default_model_for("qwen") == "qwen3-max"
-        assert default_model_for("ollama") == "qwen3:30b"
-        assert default_model_for("unknown-provider") == "gpt-5-mini"
+        # Catalog production defaults (Dec-2026 refresh)
+        for provider, model in PROVIDER_DEFAULTS.items():
+            assert default_model_for(provider) == model
+        assert default_model_for("unknown-provider") == PROVIDER_DEFAULTS["openai"]
 
 
 class TestTemplatesValid:
