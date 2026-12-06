@@ -18,6 +18,11 @@ This directory contains example scripts showing how to use Distill-Align.
 # Set your OpenAI API key (required for synthesis)
 export OPENAI_API_KEY=sk-...
 
+# Or use a free local model instead of OpenAI
+# ollama pull qwen3:30b
+# export DISTILL_LLM_PROVIDER=ollama
+# export DISTILL_LLM_MODEL=qwen3:30b
+
 # Run individual examples
 python examples/01_basic_ingest.py
 python examples/02_synthesize_openai.py
