@@ -53,7 +53,7 @@ async def main():
 
     config = SynthesisConfig(
         llm_provider="openai",
-        model_name="gpt-4o-mini",
+        model_name="gpt-6.1-terra",
         api_key=api_key,
         max_concurrency=2,
         max_rpm=20,

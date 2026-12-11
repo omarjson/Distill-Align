@@ -6,7 +6,7 @@ class to use.  Built-in providers are registered at import time; custom
 providers can be added from config files.
 
 The :mod:`~.catalog` module is the single source of truth for model IDs,
-pricing, context windows, and lifecycle status (Sep-2026 refresh).
+pricing, context windows, and lifecycle status (Dec-2026 refresh).
 """
 
 from .base import (
@@ -22,9 +22,13 @@ from .catalog import (
     MODEL_ALIASES,
     MODEL_CATALOG,
     PROVIDER_DEFAULTS,
+    catalog_info,
     current_models,
+    normalize_model_id,
     pricing_table,
     resolve_alias,
+    supports_thinking,
+    token_limit_param,
 )
 from .gateway import GatewayClient
 from .registry import (
@@ -49,9 +53,13 @@ __all__ = [
     "MODEL_ALIASES",
     "MODEL_CATALOG",
     "PROVIDER_DEFAULTS",
+    "catalog_info",
     "current_models",
+    "normalize_model_id",
     "pricing_table",
     "resolve_alias",
+    "supports_thinking",
+    "token_limit_param",
     "GatewayClient",
     "ProviderInfo",
     "clear_custom",

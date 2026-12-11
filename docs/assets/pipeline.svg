@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 360" role="img" aria-label="Distill-Align pipeline: raw data, ingestion, synthesis, export">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1030"/>
+      <stop offset="1" stop-color="#151c4a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#818cf8"/>
+    </marker>
+    <style>
+      .h  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #f8fafc; }
+      .b  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 14px; fill: #cbd5e1; }
+      .s  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 12.5px; fill: #94a3b8; }
+      .l  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 12.5px; fill: #a5b4fc; font-weight: 600; }
+      .t  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 15px; fill: #e2e8f0; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="360" rx="24" fill="url(#bg)"/>
+  <text x="40" y="46" class="t" font-weight="700">Distill-Align pipeline</text>
+  <text x="40" y="70" class="s">every stage is a JSON file, so you can run one, inspect it, or hand-edit it between stages</text>
+
+  <!-- stage 1 -->
+  <rect x="40" y="96" width="220" height="212" rx="16" fill="#111a45" stroke="#312e81"/>
+  <rect x="40" y="96" width="220" height="6" rx="3" fill="#f59e0b"/>
+  <text x="60" y="132" class="h">1 · Raw data</text>
+  <text x="60" y="162" class="b">PDF, DOCX, HTML</text>
+  <text x="60" y="184" class="b">Markdown, text</text>
+  <text x="60" y="206" class="b">Code (11 families)</text>
+  <text x="60" y="228" class="b">CSV, JSON, Jupyter</text>
+  <text x="60" y="250" class="b">Web pages</text>
+  <text x="60" y="282" class="s">10 loaders · optional Docling</text>
+
+  <!-- stage 2 -->
+  <rect x="306" y="96" width="220" height="212" rx="16" fill="#111a45" stroke="#312e81"/>
+  <rect x="306" y="96" width="220" height="6" rx="3" fill="#818cf8"/>
+  <text x="326" y="132" class="h">2 · Ingestion</text>
+  <text x="326" y="162" class="b">7 chunkers</text>
+  <text x="326" y="184" class="b">table serialization</text>
+  <text x="326" y="206" class="b">heading context</text>
+  <text x="326" y="228" class="b">PII / secret scan</text>
+  <text x="326" y="250" class="b">dedup + metadata</text>
+  <text x="326" y="282" class="s">chunks.json · DataChunk</text>
+
+  <!-- stage 3 -->
+  <rect x="572" y="96" width="220" height="212" rx="16" fill="#111a45" stroke="#312e81"/>
+  <rect x="572" y="96" width="220" height="6" rx="3" fill="#6366f1"/>
+  <text x="592" y="132" class="h">3 · Synthesis</text>
+  <text x="592" y="162" class="b">14 providers</text>
+  <text x="592" y="184" class="b">10 conversation modes</text>
+  <text x="592" y="206" class="b">strict structured output</text>
+  <text x="592" y="228" class="b">LLM-as-judge (optional)</text>
+  <text x="592" y="250" class="b">cache + checkpoints</text>
+  <text x="592" y="282" class="s">conversations.json</text>
+
+  <!-- stage 4 -->
+  <rect x="838" y="96" width="242" height="212" rx="16" fill="#111a45" stroke="#312e81"/>
+  <rect x="838" y="96" width="242" height="6" rx="3" fill="#fbbf24"/>
+  <text x="858" y="132" class="h">4 · Export</text>
+  <text x="858" y="162" class="b">14 training formats</text>
+  <text x="858" y="184" class="b">train / val / test split</text>
+  <text x="858" y="206" class="b">validation + dataset card</text>
+  <text x="858" y="228" class="b">Unsloth train*.py scripts</text>
+  <text x="858" y="250" class="b">HuggingFace Hub (extra)</text>
+  <text x="858" y="282" class="s">dataset/ · ready to fine-tune</text>
+
+  <!-- arrows -->
+  <line x1="262" y1="202" x2="300" y2="202" stroke="#818cf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="528" y1="202" x2="566" y2="202" stroke="#818cf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="794" y1="202" x2="832" y2="202" stroke="#818cf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <text x="40" y="338" class="s">CLI: distill-align ingest → synthesize → evaluate → export   ·   TUI: distill-align tui   ·   Python: the same pipeline classes</text>
+</svg>

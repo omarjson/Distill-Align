@@ -10,6 +10,7 @@ import httpx
 
 from ...core.exceptions import LLMClientError, ModelNotFoundError
 from .base import BaseLLMClient, LLMMessage, LLMResponse
+from .catalog import PROVIDER_DEFAULTS
 
 
 class OllamaClient(BaseLLMClient):
@@ -18,7 +19,7 @@ class OllamaClient(BaseLLMClient):
     def __init__(
         self,
         base_url: str = "http://localhost:11434",
-        model: str = "llama3.1",
+        model: str = PROVIDER_DEFAULTS["ollama"],
         timeout: float = 300.0,  # Longer timeout for local models
         max_retries: int = 3,
     ):
@@ -27,7 +28,7 @@ class OllamaClient(BaseLLMClient):
 
         Args:
             base_url: Base URL for the Ollama server.
-            model: Model name (e.g., "llama3.1", "mistral", "codellama").
+            model: Model name (e.g., "qwen3:30b", "llama4:scout", "gemma4:e4b").
             timeout: Request timeout in seconds.
             max_retries: Maximum number of retries.
         """

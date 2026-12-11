@@ -164,7 +164,7 @@ class SynthesisConfig(BaseModel):
     """Configuration for the synthesis pipeline."""
 
     llm_provider: str = "openai"
-    model_name: str = "gpt-5-mini"
+    model_name: str = "gpt-6.1-terra"
     base_url: str | None = None
     api_key: str | None = None
     max_concurrency: int = Field(default=5, ge=1)

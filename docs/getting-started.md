@@ -9,24 +9,38 @@ This guide walks you through installing Distill-Align and running your first end
 
 ## Installation
 
-### From PyPI (Recommended)
+Distill-Align is distributed through **GitHub Releases** (there is no PyPI
+package). Pick whichever fits:
+
+### From a release wheel (recommended)
+
+Download the wheel from the [latest release](https://github.com/omarjson/Distill-Align/releases/latest), then:
 
 ```bash
-pip install distill-align
+pip install "distill_align-1.0.0-py3-none-any.whl"
 ```
 
-With optional extras:
+### From the repository
 
 ```bash
-pip install distill-align[parquet]   # Apache Parquet export support
-pip install distill-align[hub]       # HuggingFace Hub integration`n`npip install distill-align[eval]      # Eval harness (DeepEval + RAGAS)`n`npip install distill-align[serve]     # REST API server`n`npip install distill-align[gateway]   # LiteLLM routing
-pip install distill-align[all]       # All optional dependencies
+pip install "git+https://github.com/omarjson/Distill-Align.git"
+```
+
+Optional extras travel with a direct reference:
+
+```bash
+pip install "distill-align[parquet] @ git+https://github.com/omarjson/Distill-Align.git"   # Apache Parquet export
+pip install "distill-align[hub] @ git+https://github.com/omarjson/Distill-Align.git"       # HuggingFace Hub
+pip install "distill-align[eval] @ git+https://github.com/omarjson/Distill-Align.git"      # DeepEval + RAGAS
+pip install "distill-align[serve] @ git+https://github.com/omarjson/Distill-Align.git"     # REST API
+pip install "distill-align[gateway] @ git+https://github.com/omarjson/Distill-Align.git"   # LiteLLM routing
+pip install "distill-align[all] @ git+https://github.com/omarjson/Distill-Align.git"       # every extra
 ```
 
 ### From Source (Development)
 
 ```bash
-git clone https://github.com/omargargoum/Distill-Align.git
+git clone https://github.com/omarjson/Distill-Align.git
 cd Distill-Align
 poetry install --with dev
 ```
@@ -50,10 +64,10 @@ docker compose run distill-align status
 
 ### Package Management
 
-**Update:**
+**Update** (install the newer release wheel, or):
 
 ```bash
-pip install --upgrade distill-align
+pip install --upgrade "git+https://github.com/omarjson/Distill-Align.git"
 ```
 
 **Uninstall:**
@@ -68,6 +82,20 @@ pip uninstall distill-align
 distill-align --version
 distill-align --help
 ```
+
+## Try it without an API key
+
+The repository ships a small corpus and a judged dataset, so two examples run
+offline:
+
+```bash
+python examples/01_basic_ingest.py        # sample documents -> chunks.json
+python examples/06_evaluate_and_export.py # judged data -> eval gate + 12 formats
+```
+
+The second one prints the quality gate, builds preference pairs and writes a
+split dataset with Unsloth scripts under `examples/output/`. See
+[Examples](examples.md) for the full set and the sample data.
 
 ## Quick Start (5 Steps)
 
@@ -90,7 +118,7 @@ ingestion:
 
 synthesis:
   provider: openai
-  model: gpt-5-mini
+  model: gpt-6.1-terra
   max_concurrency: 5
 
 export:
@@ -135,7 +163,7 @@ distill-align ingest --source ./docs --output chunks.json --chunk-size 2000 --ov
 distill-align synthesize \
     --input chunks.json \
     --provider openai \
-    --model gpt-5-mini \
+    --model gpt-6.1-terra \
     --output conversations.json
 
 # With Ollama (local, no API key)
@@ -150,7 +178,7 @@ distill-align synthesize \
 distill-align synthesize \
     --input chunks.json \
     --provider anthropic \
-    --model claude-sonnet-5 \
+    --model claude-sonnet-5-5 \
     --output conversations.json
 ```
 
@@ -162,8 +190,8 @@ distill-align synthesize \
     ```bash
     distill-align synthesize \
         --input chunks.json \
-        --provider openai --model gpt-5-mini \
-        --judge --judge-model gpt-5-nano \
+        --provider openai --model gpt-6.1-terra \
+        --judge --judge-model gpt-6-luna \
         --output conversations.json
     ```
 
@@ -285,7 +313,7 @@ async def main():
     print(f"Ingested {len(chunks)} chunks")
 
     # Synthesize
-    synth = SynthesisPipeline(SynthesisConfig(llm_provider="openai", model_name="gpt-5-mini"))
+    synth = SynthesisPipeline(SynthesisConfig(llm_provider="openai", model_name="gpt-6.1-terra"))
     conversations = await synth.synthesize_batch(chunks)
     print(f"Generated {len(conversations)} conversations")
 
@@ -305,4 +333,4 @@ asyncio.run(main())
 - [CLI Reference](cli-reference.md) — All commands and flags
 - [Pipelines](pipelines/ingestion.md) — How each pipeline stage works
 - [Best Practices](guides/best-practices.md) — Tips for quality datasets
-- [Examples](https://github.com/omargargoum/Distill-Align/tree/main/examples) — Runnable example scripts
+- [Examples](https://github.com/omarjson/Distill-Align/tree/main/examples) — Runnable example scripts

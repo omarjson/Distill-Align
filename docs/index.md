@@ -1,14 +1,14 @@
 # Distill-Align
 
-**The Structured Reasoning Extraction Factory**
+<img src="assets/logo.svg" alt="Distill-Align — the structured reasoning extraction factory" width="560">
 
 Generate high-quality fine-tuning datasets from raw domain data using frontier reasoning models as teachers.
 
 <div class="grid cards" markdown>
 
-- :material-download: **Install** — `pip install distill-align`
-- :material-github: **Source** — [github.com/omargargoum/Distill-Align](https://github.com/omargargoum/Distill-Align)
-- :material-tag: **Version** — 0.3.0
+- :material-download: **Install** — from [GitHub Releases](https://github.com/omarjson/Distill-Align/releases/latest)
+- :material-github: **Source** — [github.com/omarjson/Distill-Align](https://github.com/omarjson/Distill-Align)
+- :material-tag: **Version** — 1.0.0
 - :material-license: **License** — MIT
 
 </div>
@@ -19,17 +19,13 @@ Generate high-quality fine-tuning datasets from raw domain data using frontier r
 
 Distill-Align transforms raw content (documents, code, PDFs, web pages) into structured conversation datasets optimized for fine-tuning LLMs. It captures the reasoning traces of frontier models and refines them into clean, multi-turn Q&A formats.
 
-```
-Raw Files  ──▶  Ingestion  ──▶  Synthesis  ──▶  Export
-(PDF, MD,       (chunking)     (LLM teacher)   (ShareGPT,
- Code, HTML)                                   Alpaca, ...)
-```
+<img src="assets/pipeline.svg" alt="Raw data → ingestion → synthesis → export" width="100%">
 
 ## Quick Example
 
 ```bash
-# 1. Install
-pip install distill-align
+# 1. Install (wheel from the latest release, or from the repository)
+pip install "git+https://github.com/omarjson/Distill-Align.git"
 
 # 2. Set API key
 export OPENAI_API_KEY=sk-...
@@ -38,7 +34,7 @@ export OPENAI_API_KEY=sk-...
 distill-align ingest --source ./docs --output chunks.json
 
 # 4. Generate conversations
-distill-align synthesize --input chunks.json --provider openai --model gpt-5-mini
+distill-align synthesize --input chunks.json --provider openai --model gpt-6.1-terra
 
 # 5. Export for training
 distill-align export --input conversations.json --format sharegpt --split
@@ -48,9 +44,9 @@ distill-align export --input conversations.json --format sharegpt --split
 
 | Feature | Description |
 |---------|-------------|
-| **9 File Loaders** | Markdown, PDF, DOCX, HTML, Jupyter, JSON, CSV, Code (11 language families), Text (+ Docling) |
+| **10 File Loaders** | Markdown, PDF, DOCX, HTML, Jupyter, JSON, CSV, Code (11 language families), Text, Web pages (+ Docling) |
 | **14 LLM Providers** | OpenAI, Anthropic, Gemini, Azure, Ollama, vLLM, Qwen, OpenRouter, LiteLLM, Together, Groq, Mistral, DeepSeek, Cohere |
-| **86-Model Catalog** | Sep-2026 IDs, pricing, context windows — [Models & Pricing](models.md) |
+| **Model Catalog** | Dec-2026 IDs, pricing, context windows — [Models & Pricing](models.md) · `distill-align models` |
 | **Socratic Transformer** | Converts raw content into guided multi-turn Q&A (+ Evol-Instruct, RAG-QA, tool-call, safety, distill modes) |
 | **Scaffold Action** | Strips filler, extracts clean structured output |
 | **LLM-as-Judge** | Automated quality scoring (7 rubrics, dual-judge, CI `evaluate` gate) |
@@ -79,7 +75,37 @@ distill-align export --input conversations.json --format sharegpt --split
 
     ---
 
-    Every supported model, Sep-2026 prices, and how to pick a teacher.
+    Every supported model, Dec-2026 prices, and how to pick a teacher.
+
+-   :material-sitemap: **[Architecture](architecture.md)**
+
+    ---
+
+    How the stages, pipelines, catalog and providers are wired.
+
+-   :material-lightbulb-on-outline: **[Use cases](use-cases.md)**
+
+    ---
+
+    Ten worked scenarios, from docs Q&A to DPO data and local distillation.
+
+-   :material-scale-balance: **[Comparison](comparison.md)**
+
+    ---
+
+    How it compares with distilabel, synthetic-data-kit, Curator, Unsloth and others.
+
+-   :material-speedometer: **[Benchmarks](benchmarks.md)**
+
+    ---
+
+    What the suite measures, how to run it, and how to compare runs.
+
+-   :material-code-braces: **[Examples](examples.md)**
+
+    ---
+
+    Six runnable scripts and a sample corpus, two of them need no API key.
 
 -   :material-console: **[CLI Reference](cli-reference.md)**
 
@@ -97,7 +123,7 @@ distill-align export --input conversations.json --format sharegpt --split
 
     ---
 
-    [Best Practices](guides/best-practices.md) · [Contributing](guides/contributing.md) · [Troubleshooting](guides/troubleshooting.md)
+    [Best Practices](guides/best-practices.md) · [Testing](testing.md) · [Contributing](guides/contributing.md) · [Troubleshooting](guides/troubleshooting.md)
 
 -   :material-history: **[Changelog](changelog.md)**
 
@@ -122,8 +148,10 @@ distill-align export --input conversations.json --format sharegpt --split
 | Ollama | None | ✓ (schema `format`) | ✓ |
 | vLLM | None (or API key) | ✓ (`guided_json`) | ✓ |
 
-Full model list: [Models & Pricing](models.md).
+Full model list: [Models & Pricing](models.md). Every table above comes from
+`distill_align.synthesis.models.catalog`; run `distill-align models` to see
+what your install knows.
 
 ## License
 
-MIT License — see [LICENSE](https://github.com/omargargoum/Distill-Align/blob/main/LICENSE) for details.
+MIT License — see [LICENSE](https://github.com/omarjson/Distill-Align/blob/main/LICENSE) for details.

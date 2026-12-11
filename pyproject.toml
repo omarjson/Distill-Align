@@ -1,60 +1,62 @@
 [tool.poetry]
 name = "distill-align"
-version = "0.3.0"
+version = "1.0.0"
 description = "The Structured Reasoning Extraction Factory — Generate high-quality fine-tuning datasets from raw domain data"
-authors = ["o69dn"]
+authors = ["Distill-Align Contributors"]
 readme = "README.md"
 license = "MIT"
-homepage = "https://github.com/o69dn/Distill-Align"
-repository = "https://github.com/o69dn/Distill-Align"
-documentation = "https://omargargoum.github.io/Distill-Align/"
-keywords = ["llm", "fine-tuning", "dataset", "distillation", "unsloth", "synthesis"]
+homepage = "https://github.com/omarjson/Distill-Align"
+repository = "https://github.com/omarjson/Distill-Align"
+documentation = "https://omarjson.github.io/Distill-Align/"
+keywords = ["llm", "fine-tuning", "dataset", "distillation", "unsloth", "synthesis", "mcp"]
 packages = [{include = "distill_align", from = "src"}]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
 [tool.poetry.dependencies]
-python = "^3.11"
+python = ">=3.11,<4.0"
 # CLI & TUI
-typer = ">=0.13.0"
-textual = "^0.58.0"
-rich = "^13.7.0"
+typer = ">=0.29.0"
+textual = ">=8.2.0,<9.0"
+rich = ">=14.2.0"
 # Data Validation
-pydantic = "^2.7.0"
-pydantic-settings = "^2.2.0"
-# Async HTTP
-httpx = ">=0.27.0"
+pydantic = ">=2.13.0"
+pydantic-settings = ">=2.14.0"
+# Async HTTP (pytest-httpx pins httpx==0.28.*, so stay on 0.28 until it allows 0.29)
+httpx = ">=0.28,<0.29"
 # PDF Parsing
-pypdf = "^4.2.0"
+pypdf = ">=7.2.0"
 # Logging
-loguru = "^0.7.0"
+loguru = ">=0.7.0"
 # Templates
-jinja2 = "^3.1.0"
+jinja2 = ">=3.1.0"
 # Config file support
-pyyaml = "^6.0"
+pyyaml = ">=6.0"
 # Token counting
-tiktoken = ">=0.7.0"
+tiktoken = ">=0.13.0"
 # Loaders
 python-docx = ">=1.1.0"
 beautifulsoup4 = ">=4.12.0"
 # Optional: HuggingFace Hub support
-huggingface_hub = {version = "^0.23.0", optional = true}
+huggingface_hub = {version = ">=1.23.0", optional = true}
 # Optional: Parquet export
-pyarrow = {version = ">=14.0.0", optional = true}
+pyarrow = {version = ">=25.0.0", optional = true}
 # Optional: advanced PII (Presidio NER pass; regex core has no extra dep)
 presidio-analyzer = {version = ">=2.2.0", optional = true}
 # Optional: semantic chunking / embeddings / eval helpers
-numpy = {version = ">=1.26.0", optional = true}
+numpy = {version = ">=2.0.0", optional = true}
 # Optional: gateway routing (LiteLLM proxy client support)
 litellm = {version = ">=1.0.0", optional = true}
 # Optional: eval harness (DeepEval + RAGAS)
@@ -65,8 +67,8 @@ docling = {version = ">=2.0.0", optional = true}
 # Optional: REST API server
 fastapi = {version = ">=0.110.0", optional = true}
 uvicorn = {version = ">=0.29.0", optional = true}
-# Optional: MCP server
-fastmcp = {version = ">=2.0.0", optional = true}
+# Optional: MCP server (FastMCP 4 API)
+fastmcp = {version = ">=4.2.0", optional = true}
 
 [tool.poetry.extras]
 hub = ["huggingface_hub"]
@@ -78,27 +80,39 @@ eval = ["deepeval", "ragas"]
 docling = ["docling"]
 serve = ["fastapi", "uvicorn"]
 mcp = ["fastmcp"]
-all = ["huggingface_hub", "pyarrow", "presidio-analyzer", "numpy"]
+all = [
+    "huggingface_hub",
+    "pyarrow",
+    "presidio-analyzer",
+    "numpy",
+    "litellm",
+    "deepeval",
+    "ragas",
+    "docling",
+    "fastapi",
+    "uvicorn",
+    "fastmcp",
+]
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^9.0.0"
-pytest-asyncio = ">=0.25.0"
-pytest-cov = "^5.0.0"
-pytest-httpx = "^0.36.0"
-pre-commit = "^3.7.0"
-mypy = "^1.10.0"
-ruff = "^0.9.0"
-mkdocs = "^1.6.0"
-mkdocs-material = "^9.5.0"
+pytest = ">=9.1.0"
+pytest-asyncio = ">=1.4.0"
+pytest-cov = ">=7.0.0"
+pytest-httpx = ">=0.36.2,<0.37"
+pre-commit = ">=3.7.0"
+mypy = ">=2.3.0"
+ruff = ">=0.17.0"
+mkdocs = ">=1.6.0"
+mkdocs-material = ">=9.5.0"
 
 [tool.poetry.group.benchmark.dependencies]
-pytest-benchmark = "^4.0"
+pytest-benchmark = ">=5.2.0"
 
 [tool.poetry.group.property.dependencies]
-hypothesis = "^6.0"
+hypothesis = ">=6.156.0"
 
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
@@ -108,6 +122,7 @@ distill-align = "distill_align.cli.main:entry_point"
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+extend-exclude = ["docs", "examples"]
 
 [tool.ruff.lint]
 select = [
@@ -136,7 +151,10 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = "-v --tb=short --cov=distill_align --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=25"
+markers = [
+    "screenshots: regenerate docs screenshots (SVG) from real TUI/CLI runs",
+]
+addopts = "-v --tb=short -m 'not screenshots' --strict-markers --cov=distill_align --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=40"
 
 # Bandit Configuration
 [tool.bandit]

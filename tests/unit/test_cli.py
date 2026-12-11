@@ -22,6 +22,40 @@ class TestCLIVersion:
         assert "v" in result.stdout
 
 
+class TestCLIModels:
+    """Tests for the models command (catalog passthrough)."""
+
+    @staticmethod
+    def _expected(provider: str | None = None, include_legacy: bool = False) -> int:
+        from distill_align.synthesis.models.catalog import MODEL_CATALOG
+
+        return len(
+            [
+                info
+                for info in MODEL_CATALOG.values()
+                if (provider is None or info.get("provider") == provider)
+                and (include_legacy or info.get("status") != "legacy")
+            ]
+        )
+
+    def test_models_lists_current_models(self):
+        result = runner.invoke(app, ["models"])
+        assert result.exit_code == 0
+        assert f"{self._expected()} models" in result.stdout
+        assert "legacy=False" in result.stdout
+
+    def test_models_provider_filter_and_legacy(self):
+        result = runner.invoke(app, ["models", "--provider", "anthropic", "--legacy"])
+        assert result.exit_code == 0
+        assert f"{self._expected('anthropic', include_legacy=True)} models" in result.stdout
+        assert "provider=anthropic" in result.stdout
+        assert "legacy=True" in result.stdout
+
+    def test_models_rejects_unknown_provider(self):
+        result = runner.invoke(app, ["models", "--provider", "nope"])
+        assert result.exit_code == 1
+
+
 class TestCLIStatus:
     """Tests for the status command."""
 
@@ -107,6 +141,28 @@ class TestCLIIngest:
         assert output.exists()
         data = json.loads(output.read_text())
         assert len(data) > 0
+
+    def test_ingest_chunker_and_pii_flags(self, tmp_path):
+        """--chunker and --scan-pii reach IngestionConfig."""
+        md_file = tmp_path / "doc.md"
+        md_file.write_text("# Title\n\nContact me at person@example.com.\n", encoding="utf-8")
+        output = tmp_path / "out.json"
+        result = runner.invoke(
+            app,
+            ["ingest", str(md_file), "--output", str(output), "--chunker", "markdown", "--scan-pii"],
+        )
+        assert result.exit_code == 0
+        assert output.exists()
+        chunks = json.loads(output.read_text())
+        assert chunks
+        assert "person@example.com" not in chunks[0]["content"]
+
+    def test_ingest_rejects_unknown_chunker(self, tmp_path):
+        md_file = tmp_path / "doc.md"
+        md_file.write_text("# Title\n", encoding="utf-8")
+        result = runner.invoke(app, ["ingest", str(md_file), "--chunker", "nope"])
+        assert result.exit_code == 1
+        assert "Unknown chunker" in result.stdout
 
 
 class TestCLIExport:

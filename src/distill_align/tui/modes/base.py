@@ -5,6 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from ...synthesis.models.catalog import PROVIDER_DEFAULTS
+
+# Template default model — the catalog's production default for OpenAI.
+DEFAULT_MODEL = PROVIDER_DEFAULTS["openai"]
+
 # ── Mode Constants ──────────────────────────────────────────────────────────
 
 MODE_SIMPLE = "simple"
@@ -41,7 +46,7 @@ BUILTIN_TEMPLATES: list[PipelineTemplate] = [
             "recursive": True,
             "auto_detect": True,
             "provider": "openai",
-            "model": "gpt-5-mini",
+            "model": DEFAULT_MODEL,
             "concurrency": 5,
             "rpm": 60,
             "mode": "qa",
@@ -60,7 +65,7 @@ BUILTIN_TEMPLATES: list[PipelineTemplate] = [
             "recursive": True,
             "auto_detect": True,
             "provider": "openai",
-            "model": "gpt-5-mini",
+            "model": DEFAULT_MODEL,
             "concurrency": 3,
             "rpm": 30,
             "mode": "default",
@@ -79,7 +84,7 @@ BUILTIN_TEMPLATES: list[PipelineTemplate] = [
             "recursive": True,
             "auto_detect": True,
             "provider": "openai",
-            "model": "gpt-5-mini",
+            "model": DEFAULT_MODEL,
             "concurrency": 3,
             "rpm": 30,
             "mode": "teach",
@@ -98,7 +103,7 @@ BUILTIN_TEMPLATES: list[PipelineTemplate] = [
             "recursive": True,
             "auto_detect": True,
             "provider": "openai",
-            "model": "gpt-5-mini",
+            "model": DEFAULT_MODEL,
             "concurrency": 5,
             "rpm": 60,
             "mode": "explain",
@@ -136,7 +141,7 @@ BUILTIN_TEMPLATES: list[PipelineTemplate] = [
             "recursive": True,
             "auto_detect": True,
             "provider": "openai",
-            "model": "gpt-5-mini",
+            "model": DEFAULT_MODEL,
             "concurrency": 3,
             "rpm": 30,
             "mode": "default",

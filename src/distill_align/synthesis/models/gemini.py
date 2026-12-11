@@ -10,6 +10,7 @@ import httpx
 
 from ...core.exceptions import LLMClientError, RateLimitError
 from .base import BaseLLMClient, LLMMessage, LLMResponse
+from .catalog import PROVIDER_DEFAULTS
 
 
 class GeminiClient(BaseLLMClient):
@@ -23,7 +24,7 @@ class GeminiClient(BaseLLMClient):
         self,
         base_url: str = "https://generativelanguage.googleapis.com/v1beta",
         api_key: str | None = None,
-        model: str = "gemini-3.5-flash",
+        model: str = PROVIDER_DEFAULTS["gemini"],
         timeout: float = 120.0,
         max_retries: int = 3,
     ):

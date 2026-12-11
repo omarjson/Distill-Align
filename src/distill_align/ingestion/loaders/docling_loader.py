@@ -1,8 +1,8 @@
 """Docling-backed loader (Phase 2): structure-preserving parse with fallback.
 
-Uses ``docling`` when installed (``pip install distill-align[docling]`` —
-not yet a hard dep); otherwise falls back to the legacy pypdf / docx /
-HTML loaders so ingestion never breaks on a missing optional dep.
+Uses ``docling`` when installed (the ``docling`` extra — not yet a hard dep);
+otherwise falls back to the legacy pypdf / docx / HTML loaders so ingestion
+never breaks on a missing optional dep.
 """
 
 from __future__ import annotations

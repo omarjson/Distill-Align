@@ -35,6 +35,9 @@ distill-align ingest SOURCE [OPTIONS]
   --overlap                  Chunk overlap in characters (default: 200)
   --recursive/--no-recursive Search subdirectories (default: recursive)
   --auto/--no-auto           Auto-detect file types (default: auto)
+  --chunker                  Chunker: auto, markdown, code, recursive, semantic,
+                             parent_child, late (default: auto)
+  --scan-pii                 Detect and redact secrets/PII in the chunks
 ```
 
 ### `distill-align synthesize`
@@ -48,7 +51,8 @@ distill-align synthesize INPUT [OPTIONS]
   --provider, -p         LLM provider (openai, anthropic, gemini, azure, ollama, vllm,
                          qwen, openrouter, litellm, together, groq, mistral, deepseek,
                          cohere) (default: openai)
-  --model, -m            Model name (default: gpt-5-mini; see Models & Pricing)
+  --model, -m            Model name (default from the catalog: gpt-6.1-terra;
+                         see Models & Pricing, or run `distill-align models`)
   --base-url             API base URL
   --api-key              API key (or use OPENAI_API_KEY env var)
   --concurrency, -c      Max concurrent requests (default: 5)
@@ -64,6 +68,22 @@ distill-align synthesize INPUT [OPTIONS]
   --judge-model          Model for judge (defaults to --model)
 
 After completion, a cost summary panel shows estimated token usage and API cost.
+```
+
+### `distill-align models`
+
+Print the model catalog this install knows: IDs, provider, lifecycle status,
+prices (USD per 1M tokens), context window and pricing source.
+
+```bash
+distill-align models [OPTIONS]
+  --provider, -p   Only models of this provider (openai, anthropic, gemini, ...)
+  --legacy         Include retired / legacy IDs
+```
+
+```bash
+distill-align models --provider anthropic
+distill-align models --legacy
 ```
 
 ### `distill-align export`
@@ -82,7 +102,7 @@ distill-align export INPUT [OPTIONS]
   --split              Split into train/val/test
   --card               Generate dataset card
 
-Note: parquet format requires `pip install distill-align[parquet]` or `pip install pyarrow`.
+Note: parquet format requires `pip install pyarrow` (the `parquet` extra pulls it in).
 ```
 
 ### `distill-align validate`
@@ -111,7 +131,7 @@ distill-align evaluate INPUT [OPTIONS]
 
 ### `distill-align serve`
 
-Serve the REST API (`pip install distill-align[serve]`).
+Serve the REST API (needs the `serve` extra: `fastapi` + `uvicorn`).
 
 ```bash
 distill-align serve [--host 127.0.0.1] [--port 8000]
@@ -207,8 +227,8 @@ distill-align synthesize \
 distill-align synthesize \
     --input chunks.json \
     --provider anthropic \
-    --model claude-sonnet-5 \
-    --judge --judge-model claude-haiku-4-5 \
+    --model claude-sonnet-5-5 \
+    --judge --judge-model claude-haiku-5-5 \
     --output conversations.json
 
 distill-align evaluate --input conversations.json --threshold 0.6

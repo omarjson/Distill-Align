@@ -10,6 +10,7 @@ import httpx
 
 from ...core.exceptions import LLMClientError, ModelNotFoundError, RateLimitError
 from .base import BaseLLMClient, LLMMessage, LLMResponse
+from .catalog import PROVIDER_DEFAULTS, token_limit_param
 
 
 class OpenAIClient(BaseLLMClient):
@@ -19,7 +20,7 @@ class OpenAIClient(BaseLLMClient):
         self,
         base_url: str = "https://api.openai.com/v1",
         api_key: str | None = None,
-        model: str = "gpt-5-mini",
+        model: str = PROVIDER_DEFAULTS["openai"],
         timeout: float = 120.0,
         max_retries: int = 3,
     ):
@@ -29,7 +30,7 @@ class OpenAIClient(BaseLLMClient):
         Args:
             base_url: Base URL for the OpenAI API.
             api_key: OpenAI API key.
-            model: Model name (e.g., "gpt-5.6-terra", "gpt-5-mini", "gpt-5.6-sol").
+            model: Model name (e.g., "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna").
             timeout: Request timeout in seconds.
             max_retries: Maximum number of retries.
         """
@@ -72,7 +73,7 @@ class OpenAIClient(BaseLLMClient):
             max_tokens: Maximum tokens to generate.
             response_format: Optional structured output format, e.g.
                 ``{"type": "json_object"}``. Requires model supporting
-                structured outputs (gpt-5-mini, gpt-5.6-terra, etc.).
+                structured outputs (gpt-6.1-terra, gpt-6.2-sol, etc.).
             **kwargs: Additional parameters (e.g., top_p, frequency_penalty).
 
         Returns:
@@ -90,12 +91,10 @@ class OpenAIClient(BaseLLMClient):
             "temperature": temperature,
         }
         if max_tokens is not None:
-            # Newer reasoning models (o1+, gpt-5) only accept
-            # max_completion_tokens; send both-tolerant single key.
-            if self.model.startswith(("o1", "o3", "o4", "gpt-5")):
-                payload["max_completion_tokens"] = max_tokens
-            else:
-                payload["max_tokens"] = max_tokens
+            # Reasoning-era models (o1/o3/o4, gpt-5, gpt-6) only accept
+            # max_completion_tokens; the catalog records which key each
+            # model takes instead of guessing from its name.
+            payload[token_limit_param(self.model)] = max_tokens
         if response_format:
             payload["response_format"] = response_format
             # vLLM/OpenRouter guided_json passthrough: strict json_schema

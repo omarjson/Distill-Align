@@ -18,7 +18,7 @@ Commands:
 
 import asyncio
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast, get_args
 
 import typer  # type: ignore[import-not-found]
 from loguru import logger
@@ -31,7 +31,7 @@ from .. import __version__
 from ..core.config_file import find_config_file, generate_default_config, load_config
 from ..core.logging import setup_logging
 from ..core.schemas import ExportConfig, IngestionConfig, SynthesisConfig
-from ..core.update_checker import check_pypi_version
+from ..core.update_checker import RELEASES_PAGE, check_latest_version
 
 # Main Typer app
 app = typer.Typer(
@@ -64,13 +64,13 @@ def main(
     setup_logging(log_level=log_level, log_file=log_file, log_format=log_format)
     ctx.obj = {"config_file": config_file}
 
-    # Async-free PyPI update check (fast, silent on failure)
+    # Async-free release update check (fast, silent on failure)
     try:
-        latest = check_pypi_version()
+        latest = check_latest_version()
         if latest:
             console.print(
                 f"[yellow]⚠ Update available: v{__version__} → v{latest}. "
-                "Run: pip install --upgrade distill-align[/yellow]"
+                f"Download it from {RELEASES_PAGE}[/yellow]"
             )
     except Exception:
         pass  # never crash the CLI
@@ -97,6 +97,12 @@ def ingest(
         True, "--recursive/--no-recursive", "-r", flag_value=True, help="Search subdirectories"
     ),
     auto_detect: bool = typer.Option(True, "--auto/--no-auto", flag_value=True, help="Auto-detect file types"),
+    chunker: str = typer.Option(
+        "auto",
+        "--chunker",
+        help="Chunker: auto, markdown, code, recursive, semantic, parent_child, late",
+    ),
+    scan_pii: bool = typer.Option(False, "--scan-pii", help="Detect and redact secrets/PII in chunks"),
 ):
     """Ingest files and split into semantic chunks."""
     from ..ingestion.auto import AutoIngestionPipeline
@@ -104,7 +110,17 @@ def ingest(
 
     console.print(Panel.fit("📥 Ingestion Pipeline", style="bold blue"))
 
-    config = IngestionConfig(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+    allowed_chunkers = get_args(IngestionConfig.model_fields["chunker"].annotation)
+    if chunker not in allowed_chunkers:
+        console.print(f"[red]Unknown chunker: {chunker}. Choose one of: {', '.join(allowed_chunkers)}[/red]")
+        raise typer.Exit(1)
+
+    config = IngestionConfig(
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+        chunker=cast(Any, chunker),
+        scan_pii=scan_pii,
+    )
 
     source_path = Path(source)
     if not source_path.exists():
@@ -162,7 +178,7 @@ def synthesize(
     input: str = typer.Argument(..., help="Input chunks JSON file"),
     output: str = typer.Option("./conversations.json", "--output", "-o", help="Output file path"),
     provider: str = typer.Option("openai", "--provider", "-p", help="LLM provider"),
-    model: str = typer.Option("gpt-5-mini", "--model", "-m", help="Model name"),
+    model: str = typer.Option("gpt-6.1-terra", "--model", "-m", help="Model name (defaults taken from the catalog)"),
     base_url: str | None = typer.Option(None, "--base-url", help="API base URL"),
     api_key: str | None = typer.Option(None, "--api-key", help="API key (or use env var)"),
     concurrency: int = typer.Option(5, "--concurrency", "-c", help="Max concurrent requests"),
@@ -460,7 +476,9 @@ def serve(
     try:
         import uvicorn  # type: ignore[import-not-found]
     except ImportError as e:
-        console.print("[red]uvicorn is not installed. Install with: pip install distill-align[serve][/red]")
+        from .. import INSTALL_EXTRAS
+
+        console.print(f"[red]uvicorn is not installed. Install the extra with: {INSTALL_EXTRAS.format(extra='serve')}[/red]")
         raise typer.Exit(1) from e
     console.print(Panel.fit(f"🚀 Serving Distill-Align on http://{host}:{port}", style="bold green"))
     uvicorn.run(create_app(), host=host, port=port)
@@ -656,6 +674,50 @@ def version():
     from .. import __version__
 
     console.print(f"distill-align v{__version__}")
+
+
+@app.command()
+def models(
+    provider: str | None = typer.Option(None, "--provider", "-p", help="Only this provider"),
+    include_legacy: bool = typer.Option(False, "--legacy", help="Include legacy (retired) models"),
+):
+    """List the model catalog: IDs, prices, context windows, lifecycle."""
+    from ..synthesis.models.catalog import MODEL_CATALOG
+
+    table = Table(title="Model catalog — USD per 1M tokens")
+    table.add_column("Model", style="cyan", no_wrap=True)
+    table.add_column("Provider", style="magenta")
+    table.add_column("Status", style="green")
+    table.add_column("Input", justify="right")
+    table.add_column("Output", justify="right")
+    table.add_column("Context", justify="right")
+    table.add_column("Source", style="dim")
+
+    rows = [
+        (model_id, info)
+        for model_id, info in MODEL_CATALOG.items()
+        if (provider is None or info.get("provider") == provider)
+        and (include_legacy or info.get("status") != "legacy")
+    ]
+    for model_id, info in rows:
+        table.add_row(
+            model_id,
+            str(info.get("provider", "")),
+            str(info.get("status", "")),
+            f"${info.get('input', 0.0):.2f}",
+            f"${info.get('output', 0.0):.2f}",
+            str(info.get("context", "")),
+            str(info.get("source", "")),
+        )
+
+    if not rows:
+        console.print(f"[yellow]No models matched provider={provider!r}.[/yellow]")
+        raise typer.Exit(1)
+    console.print(table)
+    console.print(
+        f"[dim]{len(rows)} models · provider={provider or 'all'} · legacy={include_legacy} "
+        "· source: distill_align.synthesis.models.catalog[/dim]"
+    )
 
 
 def entry_point() -> None:

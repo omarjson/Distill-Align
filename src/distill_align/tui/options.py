@@ -11,6 +11,11 @@ from __future__ import annotations
 
 from typing import get_args
 
+from ..synthesis.models.catalog import PROVIDER_DEFAULTS
+
+# Model pre-filled in TUI forms (the catalog's production default).
+DEFAULT_MODEL = PROVIDER_DEFAULTS["openai"]
+
 
 def conversation_mode_choices() -> list[tuple[str, str]]:
     """``(value, label)`` pairs for conversation-mode dropdowns.
@@ -72,13 +77,13 @@ def provider_choices() -> list[tuple[str, str]]:
 
 
 def default_model_for(provider: str) -> str:
-    """Catalog production default model for *provider* (fallback: gpt-5-mini)."""
+    """Catalog production default model for *provider* (fallback: DEFAULT_MODEL)."""
     from ..synthesis.models.registry import get as get_provider_info
 
     info = get_provider_info(provider)
     if info and info.default_model:
         return info.default_model
-    return "gpt-5-mini"
+    return DEFAULT_MODEL
 
 
 def validate_mode(mode: str) -> bool:

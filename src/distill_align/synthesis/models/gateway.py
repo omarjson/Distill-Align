@@ -10,6 +10,7 @@ unknown gateways.
 from typing import Any
 
 from .base import LLMMessage, LLMResponse
+from .catalog import token_limit_param
 from .openai import OpenAIClient
 
 
@@ -24,7 +25,7 @@ class GatewayClient(OpenAIClient):
         timeout: float = 120.0,
         max_retries: int = 3,
         app_name: str = "distill-align",
-        app_url: str = "https://github.com/omargargoum/Distill-Align",
+        app_url: str = "https://github.com/omarjson/Distill-Align",
         provider_routing: dict[str, Any] | None = None,
     ):
         super().__init__(base_url, api_key, model, timeout, max_retries)
@@ -56,8 +57,9 @@ class GatewayClient(OpenAIClient):
             "temperature": temperature,
         }
         if max_tokens is not None:
-            payload["max_tokens"] = max_tokens
-            payload["max_completion_tokens"] = max_tokens
+            # One key only: strict OpenAI-compatible gateways reject payloads
+            # that carry both max_tokens and max_completion_tokens.
+            payload[token_limit_param(self.model)] = max_tokens
         if response_format:
             payload["response_format"] = response_format
             try:

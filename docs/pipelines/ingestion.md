@@ -25,7 +25,7 @@ Raw Files (Markdown, PDF, Code, etc.)
 
 ## File Loaders
 
-Distill-Align supports **9 file loader types** that handle different file formats:
+Distill-Align supports **10 file loader types** that handle different file formats:
 
 | Loader | File Extensions | Description |
 |--------|----------------|-------------|
@@ -38,6 +38,7 @@ Distill-Align supports **9 file loader types** that handle different file format
 | JSONLoader | `.json`, `.jsonl` | Structured data loading |
 | CSVLoader | `.csv` | Tabular data loading |
 | JupyterLoader | `.ipynb` | Extracts code, markdown, and outputs from notebooks |
+| WebLoader | URLs | Fetches and cleans pages (respects size limits and blocks private hosts) |
 
 ## Chunkers
 
@@ -98,6 +99,16 @@ distill-align ingest --source ./my-docs --output chunks.json
 
 ```bash
 distill-align ingest --source ./data --chunk-size 2000 --overlap 300
+```
+
+### Choose a chunker, or scan for PII
+
+```bash
+# semantic / parent_child / late / recursive / markdown / code / auto
+distill-align ingest --source ./docs --chunker semantic --output chunks.json
+
+# detect and redact secrets and personal data before synthesis
+distill-align ingest --source ./contracts --scan-pii --output chunks.json
 ```
 
 ### Ingest a single file

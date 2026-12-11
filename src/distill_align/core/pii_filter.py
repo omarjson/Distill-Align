@@ -419,7 +419,7 @@ class PIIFilter:
         try:
             from presidio_analyzer import AnalyzerEngine  # type: ignore[import-not-found]
         except ImportError:
-            logger.debug("Presidio not installed; skipping NER pass (pip install distill-align[pii])")
+            logger.debug("Presidio not installed; skipping NER pass (install the 'pii' extra from the repository)")
             return findings
         try:
             engine: object = AnalyzerEngine()

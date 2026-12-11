@@ -1,16 +1,20 @@
 """Central model catalog (single source of truth).
 
-Consolidates Sep-2026 model IDs, per-1M-token pricing, context windows, and
-lifecycle status for every provider Distill-Align talks to. ``tokenizer.py``
+Consolidates December-2026 model IDs, per-1M-token pricing, context windows,
+and lifecycle status for every provider Distill-Align talks to. ``tokenizer.py``
 builds ``MODEL_PRICING`` from this table and ``registry.py`` takes its
 per-provider defaults from :data:`PROVIDER_DEFAULTS`, so prices and defaults
 can no longer drift apart.
 
-Pricing sources: OpenAI + Anthropic + Mistral official pricing pages and the
-Gemini API changelog (``official``); gateway list prices and vendor blogs
-where official pages lag (``indicative``); self-hosted weights (``free``).
-Indicative rows are conservative estimates — override via config when you
-need invoice-grade accounting.
+Pricing sources: OpenAI + Anthropic + Mistral + DeepSeek + Google pricing pages
+(``official``); gateway list prices and vendor blogs where official pages lag
+(``indicative``); self-hosted weights (``free``). Indicative rows are
+conservative estimates — override via config when you need invoice-grade
+accounting.
+
+Models whose vendor does not publish a price (gated research/cyber models,
+contract-only tiers such as Qwen4-Max) are deliberately left out, so cost
+tracking reports "unknown model" instead of silently billing zero.
 """
 
 from __future__ import annotations
@@ -19,6 +23,7 @@ from typing import Literal, TypedDict
 
 PricingSource = Literal["official", "indicative", "free"]
 ModelStatus = Literal["current", "legacy", "local"]
+TokenLimitParam = Literal["max_tokens", "max_completion_tokens"]
 
 
 class ModelInfo(TypedDict, total=False):
@@ -28,6 +33,9 @@ class ModelInfo(TypedDict, total=False):
     context: str  # context window, e.g. "1M", "256K"
     status: ModelStatus
     source: PricingSource
+    max_output: str  # max output tokens, e.g. "128K"
+    tokens_param: TokenLimitParam  # request key carrying the token limit
+    supports_thinking: bool  # emits reasoning / thinking traces
     ollama_tag: str  # `ollama pull <tag>`
     hf_id: str  # Hugging Face repo for weights / training
     note: str
@@ -38,30 +46,85 @@ class ModelInfo(TypedDict, total=False):
 # are stripped by Tokenizer._resolve_pricing before lookup.
 
 MODEL_CATALOG: dict[str, ModelInfo] = {
-    # ——— OpenAI (official, Sep 2026; Sol promo thru Nov 21 2026) ———
+    # ——— OpenAI (official, Dec 2026) ———
+    "gpt-6.2-astra": {
+        "provider": "openai",
+        "input": 8.00,
+        "output": 40.00,
+        "context": "1.05M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_completion_tokens",
+        "supports_thinking": True,
+        "note": "Flagship: hardest reasoning, coding, long agents.",
+    },
+    "gpt-6.2-sol": {
+        "provider": "openai",
+        "input": 2.00,
+        "output": 10.00,
+        "context": "1.05M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_completion_tokens",
+        "supports_thinking": True,
+        "note": "Everyday coding and agent workloads, balanced cost.",
+    },
+    "gpt-6.1-terra": {
+        "provider": "openai",
+        "input": 1.00,
+        "output": 5.00,
+        "context": "1.05M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_completion_tokens",
+        "supports_thinking": True,
+        "note": "Visual reasoning, computer use, natural writing.",
+    },
+    "gpt-6-luna": {
+        "provider": "openai",
+        "input": 0.10,
+        "output": 0.50,
+        "context": "1.05M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_completion_tokens",
+        "supports_thinking": True,
+        "note": "Cheapest 6.x tier; high-volume focused tasks.",
+    },
+    # ——— OpenAI (legacy 5.x, official) ———
     "gpt-5.6-sol": {
         "provider": "openai",
         "input": 4.00,
         "output": 20.00,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
+        "tokens_param": "max_completion_tokens",
+        "supports_thinking": True,
     },
     "gpt-5.6-terra": {
         "provider": "openai",
         "input": 2.00,
         "output": 12.00,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
+        "tokens_param": "max_completion_tokens",
+        "supports_thinking": True,
     },
     "gpt-5.6-luna": {
         "provider": "openai",
         "input": 0.20,
         "output": 1.20,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
+        "tokens_param": "max_completion_tokens",
+        "supports_thinking": True,
     },
     "gpt-5.5": {
         "provider": "openai",
@@ -228,24 +291,89 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "ollama_tag": "gpt-oss:120b",
         "hf_id": "openai/gpt-oss-120b",
     },
-    # ——— Anthropic (official, Sep 2026) ———
+    # ——— Anthropic (official, Dec 2026) ———
+    "claude-fable-5-2": {
+        "provider": "anthropic",
+        "input": 8.00,
+        "output": 40.00,
+        "context": "1M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Adaptive thinking always on; demanding reasoning + long agents.",
+    },
+    "claude-mythos-5-2": {
+        "provider": "anthropic",
+        "input": 8.00,
+        "output": 40.00,
+        "context": "1M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Limited availability (Anthropic verification programs).",
+    },
+    "claude-opus-5-5": {
+        "provider": "anthropic",
+        "input": 4.00,
+        "output": 20.00,
+        "context": "1M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Long-running agentic coding and knowledge work.",
+    },
+    "claude-sonnet-5-5": {
+        "provider": "anthropic",
+        "input": 2.00,
+        "output": 10.00,
+        "context": "1M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Best speed/intelligence mix; production default.",
+    },
+    "claude-haiku-5-5": {
+        "provider": "anthropic",
+        "input": 0.10,
+        "output": 0.50,
+        "context": "1M",
+        "max_output": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "High-volume, latency-sensitive work (from $0.10/$0.50).",
+    },
+    # ——— Anthropic (legacy, official) ———
     "claude-fable-5": {
         "provider": "anthropic",
         "input": 10.00,
         "output": 50.00,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
-        "note": "Top tier above Opus; most capable.",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Superseded by claude-fable-5-2.",
     },
     "claude-opus-4-8": {
         "provider": "anthropic",
         "input": 5.00,
         "output": 25.00,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
-        "note": "Top Opus tier; long-horizon agentic coding.",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Superseded by claude-opus-5-5.",
     },
     "claude-opus-4-7": {
         "provider": "anthropic",
@@ -260,9 +388,11 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "input": 2.00,
         "output": 10.00,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
-        "note": "Production default since Jun 30 2026.",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Superseded by claude-sonnet-5-5.",
     },
     "claude-sonnet-4-6": {
         "provider": "anthropic",
@@ -293,15 +423,16 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "input": 1.00,
         "output": 5.00,
         "context": "200K",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
+        "note": "Superseded by claude-haiku-5-5.",
     },
     "claude-haiku-4-5-20251001": {
         "provider": "anthropic",
         "input": 1.00,
         "output": 5.00,
         "context": "200K",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
     },
     "claude-3-5-sonnet": {
@@ -336,50 +467,126 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "status": "legacy",
         "source": "official",
     },
-    # ——— Google Gemini (2.x official-legacy; 3.x indicative, Sep 2026) ———
+    # ——— Google Gemini (official, Dec 2026) ———
+    "gemini-4-carbon": {
+        "provider": "gemini",
+        "input": 4.00,
+        "output": 20.00,
+        "context": "1M",
+        "max_output": "64K / 1M",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Strongest reasoning (no free tier); long-decode up to 1M tokens.",
+    },
+    "gemini-4-neon": {
+        "provider": "gemini",
+        "input": 3.00,
+        "output": 15.00,
+        "context": "1M",
+        "max_output": "64K / 1M",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Frontier-level with fast task completion (no free tier).",
+    },
+    "gemini-4-hydrogen": {
+        "provider": "gemini",
+        "input": 1.50,
+        "output": 7.50,
+        "context": "1M",
+        "max_output": "64K / 1M",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Everyday coding/agents; free tier available.",
+    },
+    "gemini-4-argon": {
+        "provider": "gemini",
+        "input": 4.00,
+        "output": 20.00,
+        "context": "1M",
+        "status": "legacy",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Deprecated; routes to gemini-4-carbon from Dec 15 2026.",
+    },
     "gemini-3.8-flash": {
         "provider": "gemini",
-        "input": 0.10,
-        "output": 0.40,
+        "input": 0.75,
+        "output": 3.75,
         "context": "1M",
         "status": "current",
-        "source": "indicative",
-        "note": "Latest Flash (Sep 2 2026); agent-first.",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Previous-gen Flash; promo pricing thru Dec 31 2026 ($1.50/$7.50 after).",
     },
     "gemini-3.6-flash": {
         "provider": "gemini",
-        "input": 0.10,
-        "output": 0.40,
+        "input": 0.75,
+        "output": 3.75,
         "context": "1M",
         "status": "current",
-        "source": "indicative",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Promo pricing thru Dec 31 2026 ($1.50/$7.50 after).",
     },
     "gemini-3.5-flash": {
         "provider": "gemini",
         "input": 0.10,
         "output": 0.40,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "indicative",
-        "note": "GA default (gemini-flash-latest); rivals Pro on benchmarks.",
+        "tokens_param": "max_tokens",
+        "note": "Superseded by gemini-4-hydrogen (no longer the GA default).",
     },
     "gemini-3.5-flash-lite": {
         "provider": "gemini",
-        "input": 0.075,
-        "output": 0.30,
+        "input": 0.30,
+        "output": 2.50,
         "context": "1M",
         "status": "current",
-        "source": "indicative",
-        "note": "Subagent / high-volume automation tier.",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "note": "Cost-efficient tier for high-volume agentic work.",
+    },
+    "gemini-3.1-flash-lite": {
+        "provider": "gemini",
+        "input": 0.25,
+        "output": 1.50,
+        "context": "1M",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+    },
+    "gemini-3.1-pro-preview": {
+        "provider": "gemini",
+        "input": 2.00,
+        "output": 12.00,
+        "context": "1M",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Prices for prompts <= 200K tokens; doubles above 200K.",
     },
     "gemini-3.1-pro": {
         "provider": "gemini",
         "input": 1.25,
         "output": 10.00,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "indicative",
-        "note": "Flagship Pro; reasoning ceiling.",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Use gemini-3.1-pro-preview (official prices) instead.",
     },
     "gemini-3-pro": {
         "provider": "gemini",
@@ -420,7 +627,7 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "context": "1M",
         "status": "legacy",
         "source": "official",
-        "note": "Shut down Jun 1 2026 — migrate to gemini-3.5-flash.",
+        "note": "Shut down Jun 1 2026 — migrate to gemini-3.5-flash-lite.",
     },
     "gemini-2.0-flash-lite": {
         "provider": "gemini",
@@ -430,24 +637,28 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "status": "legacy",
         "source": "official",
     },
-    # ——— Alibaba Qwen (gateway list prices, Apr–Sep 2026) ———
-    "qwen3-max": {
+    # ——— Alibaba Qwen (gateway list prices; Qwen4-Max is contract-only) ———
+    "qwen3.8-flash": {
         "provider": "qwen",
-        "input": 0.36,
-        "output": 1.43,
-        "context": "256K",
+        "input": 0.10,
+        "output": 0.40,
+        "context": "1M",
         "status": "current",
         "source": "indicative",
-        "note": "Commercial flagship; thinking mode via enable_thinking.",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Fast, low-cost tier for high-volume jobs.",
     },
-    "qwen3-coder-next": {
+    "qwen3.7-plus": {
         "provider": "qwen",
-        "input": 0.20,
-        "output": 1.50,
-        "context": "256K",
+        "input": 0.50,
+        "output": 3.00,
+        "context": "1M",
         "status": "current",
         "source": "indicative",
-        "note": "Agentic coding specialist; near-Sonnet on SWE-Bench.",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Balanced performance, speed and cost.",
     },
     "qwen3.8-max": {
         "provider": "qwen",
@@ -456,7 +667,31 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "context": "1M",
         "status": "current",
         "source": "indicative",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
         "note": "Coding + cowork flagship; 1M context.",
+    },
+    "qwen3-max": {
+        "provider": "qwen",
+        "input": 0.36,
+        "output": 1.43,
+        "context": "256K",
+        "status": "legacy",
+        "source": "indicative",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Superseded by qwen3.8-max / qwen4-max.",
+    },
+    "qwen3-coder-next": {
+        "provider": "qwen",
+        "input": 0.20,
+        "output": 1.50,
+        "context": "256K",
+        "status": "legacy",
+        "source": "indicative",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Agentic coding specialist; superseded by qwen3.8-max.",
     },
     "qwen3.6-plus": {
         "provider": "qwen",
@@ -639,50 +874,71 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "status": "legacy",
         "source": "free",
     },
-    # ——— DeepSeek (official API, MIT weights) ———
+    # ——— DeepSeek (official, Dec 2026; peak rates, off-peak is half) ———
+    "deepseek-flash": {
+        "provider": "deepseek",
+        "input": 0.30,
+        "output": 1.20,
+        "context": "1M",
+        "max_output": "384K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "hf_id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "note": "V4.1-Flash-1017; peak rates shown, off-peak is half (UTC 01–04, 06–10 weekdays).",
+    },
     "deepseek-v4-flash": {
         "provider": "deepseek",
         "input": 0.14,
         "output": 0.28,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
         "hf_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
-        "note": "284B MoE / 13B active; Terminal-Bench 82.7; MIT.",
+        "note": "Retired; requests are served by deepseek-flash at Flash rates.",
     },
     "deepseek-v4-flash-vision": {
         "provider": "deepseek",
         "input": 0.15,
         "output": 0.29,
         "context": "1M",
-        "status": "current",
+        "status": "legacy",
         "source": "official",
-        "note": "API-only experimental vision; weights expected.",
+        "tokens_param": "max_tokens",
+        "note": "Retired; requests are served by deepseek-flash.",
     },
     "deepseek-v4-pro": {
         "provider": "deepseek",
-        "input": 0.50,
-        "output": 2.00,
+        "input": 1.32,
+        "output": 3.96,
         "context": "1M",
+        "max_output": "384K",
         "status": "current",
-        "source": "indicative",
-        "note": "1.6T MoE / 49B active; rivals closed flagships.",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Peak rates; off-peak is half. No vision input.",
     },
     "deepseek-reasoner": {
         "provider": "deepseek",
         "input": 0.55,
         "output": 2.19,
         "context": "128K",
-        "status": "current",
+        "status": "legacy",
         "source": "indicative",
+        "note": "Superseded by deepseek-flash (thinking mode is a request flag now).",
     },
     "deepseek-chat": {
         "provider": "deepseek",
         "input": 0.27,
         "output": 1.10,
         "context": "128K",
-        "status": "current",
+        "status": "legacy",
         "source": "indicative",
+        "note": "Superseded by deepseek-flash.",
     },
     "deepseek-r1": {
         "provider": "deepseek",
@@ -702,24 +958,16 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "status": "local",
         "source": "free",
     },
-    # ——— Mistral (official La Plateforme, Jun 2026) ———
+    # ——— Mistral (official, Dec 2026) ———
     "mistral-large-latest": {
         "provider": "mistral",
-        "input": 0.50,
-        "output": 1.50,
+        "input": 0.70,
+        "output": 2.10,
         "context": "256K",
         "status": "current",
         "source": "official",
-        "note": "Large 3 (41B active / 675B MoE); Apache 2.0.",
-    },
-    "mistral-medium-3.5": {
-        "provider": "mistral",
-        "input": 0.40,
-        "output": 2.00,
-        "context": "256K",
-        "status": "current",
-        "source": "indicative",
-        "note": "Frontier-class agentic + coding.",
+        "tokens_param": "max_tokens",
+        "note": "Mistral Large 4 (26.10): agentic coding + cybersecurity.",
     },
     "mistral-small-latest": {
         "provider": "mistral",
@@ -728,32 +976,99 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "context": "128K",
         "status": "current",
         "source": "official",
+        "tokens_param": "max_tokens",
+        "note": "Mistral Small 4 (26.03): instruct + reasoning + coding in one model.",
+    },
+    "ministral-3-14b": {
+        "provider": "mistral",
+        "input": 0.20,
+        "output": 0.20,
+        "context": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "note": "Apache 2.0; text + vision.",
+    },
+    "ministral-3-3b": {
+        "provider": "mistral",
+        "input": 0.10,
+        "output": 0.10,
+        "context": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+    },
+    "magistral-medium": {
+        "provider": "mistral",
+        "input": 2.00,
+        "output": 5.00,
+        "context": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Thinking model for transparent domain reasoning.",
+    },
+    "magistral-small": {
+        "provider": "mistral",
+        "input": 0.50,
+        "output": 1.50,
+        "context": "128K",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+    },
+    "glm-5.4": {
+        "provider": "mistral",
+        "input": 1.40,
+        "output": 4.40,
+        "context": "1M",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+        "note": "Z.ai GLM-5.4 served by Mistral (text + images).",
+    },
+    "glm-5.3-flash": {
+        "provider": "mistral",
+        "input": 0.15,
+        "output": 0.50,
+        "context": "1M",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "supports_thinking": True,
+    },
+    "mistral-medium-3.5": {
+        "provider": "mistral",
+        "input": 0.40,
+        "output": 2.00,
+        "context": "256K",
+        "status": "legacy",
+        "source": "indicative",
+        "tokens_param": "max_tokens",
+        "note": "Deprecated Oct 31 2026 — move to mistral-large-latest.",
     },
     "codestral-latest": {
         "provider": "mistral",
         "input": 0.30,
         "output": 0.90,
         "context": "256K",
-        "status": "current",
+        "status": "legacy",
         "source": "indicative",
-        "note": "Coding specialist.",
-    },
-    "ministral-3-14b": {
-        "provider": "mistral",
-        "input": 0.0,
-        "output": 0.0,
-        "context": "128K",
-        "status": "local",
-        "source": "free",
-        "note": "Apache 2.0; text + vision.",
+        "tokens_param": "max_tokens",
+        "note": "Codestral 25.08: deprecated Nov 30 2026, retires Dec 31 2026.",
     },
     "ministral-3-8b": {
         "provider": "mistral",
-        "input": 0.0,
-        "output": 0.0,
+        "input": 0.15,
+        "output": 0.15,
         "context": "128K",
-        "status": "local",
-        "source": "free",
+        "status": "current",
+        "source": "official",
+        "tokens_param": "max_tokens",
+        "note": "Apache 2.0; text + vision.",
     },
     "mistral": {
         "provider": "mistral",
@@ -783,18 +1098,84 @@ MODEL_CATALOG: dict[str, ModelInfo] = {
         "status": "current",
         "source": "indicative",
     },
+    # ——— Gateway-hosted routes used as provider defaults ———
+    "qwen/qwen3-30b-a3b": {
+        "provider": "openrouter",
+        "input": 0.0,
+        "output": 0.0,
+        "context": "256K",
+        "status": "local",
+        "source": "free",
+        "ollama_tag": "qwen3:30b",
+        "hf_id": "Qwen/Qwen3-30B-A3B",
+        "note": "Free OpenRouter route for Qwen3-30B-A3B (same weights as qwen3:30b).",
+    },
+    "llama-3.3-70b-versatile": {
+        "provider": "groq",
+        "input": 0.59,
+        "output": 0.79,
+        "context": "128K",
+        "status": "current",
+        "source": "indicative",
+        "note": "Groq-hosted Llama 3.3 70B; list price, fastest token throughput.",
+    },
 }
 
-# Legacy → 2026 successor (used for deprecation warnings, never silent rewrites).
+# Legacy → current successor (used for deprecation warnings, never silent rewrites).
 MODEL_ALIASES: dict[str, str] = {
-    "gpt-4o": "gpt-5-mini",
-    "gpt-4o-mini": "gpt-5-mini",
-    "gpt-4.1": "gpt-5.6-terra",
-    "claude-sonnet-4-20250514": "claude-sonnet-5",
-    "claude-sonnet-4-6": "claude-sonnet-5",
-    "claude-opus-4-7": "claude-opus-4-8",
-    "gemini-2.0-flash": "gemini-3.5-flash",
-    "gemini-2.5-flash": "gemini-3.5-flash",
+    # OpenAI
+    "gpt-4o": "gpt-6.1-terra",
+    "gpt-4o-mini": "gpt-6-luna",
+    "gpt-4.1": "gpt-6.2-sol",
+    "gpt-4.1-mini": "gpt-6-luna",
+    "gpt-4.1-nano": "gpt-6-luna",
+    "gpt-5": "gpt-6.2-sol",
+    "gpt-5.1": "gpt-6.2-sol",
+    "gpt-5-mini": "gpt-6.1-terra",
+    "gpt-5-nano": "gpt-6-luna",
+    "gpt-5.4": "gpt-6.1-terra",
+    "gpt-5.4-mini": "gpt-6-luna",
+    "gpt-5.4-nano": "gpt-6-luna",
+    "gpt-5.5": "gpt-6.2-astra",
+    "gpt-5.6-sol": "gpt-6.2-sol",
+    "gpt-5.6-terra": "gpt-6.1-terra",
+    "gpt-5.6-luna": "gpt-6-luna",
+    "gpt-5-codex": "gpt-6.2-sol",
+    "o3": "gpt-6.2-astra",
+    "o4-mini": "gpt-6.1-terra",
+    # Anthropic
+    "claude-fable-5": "claude-fable-5-2",
+    "claude-fable-5-1": "claude-fable-5-2",
+    "claude-mythos-5": "claude-mythos-5-2",
+    "claude-mythos-5-1": "claude-mythos-5-2",
+    "claude-opus-4-7": "claude-opus-5-5",
+    "claude-opus-4-8": "claude-opus-5-5",
+    "claude-opus-5": "claude-opus-5-5",
+    "claude-sonnet-4": "claude-sonnet-5-5",
+    "claude-sonnet-4-6": "claude-sonnet-5-5",
+    "claude-sonnet-4-20250514": "claude-sonnet-5-5",
+    "claude-sonnet-5": "claude-sonnet-5-5",
+    "claude-haiku-4-5": "claude-haiku-5-5",
+    "claude-haiku-4-5-20251001": "claude-haiku-5-5",
+    # Gemini (targets Google redirects retired ids to)
+    "gemini-4-argon": "gemini-4-carbon",
+    "gemini-3.6-flash": "gemini-3.8-flash",
+    "gemini-3.5-flash": "gemini-4-hydrogen",
+    "gemini-2.0-flash": "gemini-3.5-flash-lite",
+    "gemini-2.5-pro": "gemini-3.8-flash",
+    "gemini-2.5-flash": "gemini-3.5-flash-lite",
+    "gemini-2.0-flash-lite": "gemini-3.5-flash-lite",
+    # DeepSeek
+    "deepseek-v4-flash": "deepseek-flash",
+    "deepseek-v4-flash-vision": "deepseek-flash",
+    "deepseek-v4.1-flash": "deepseek-flash",
+    "deepseek-chat": "deepseek-flash",
+    "deepseek-reasoner": "deepseek-flash",
+    # Mistral
+    "mistral-large-3": "mistral-large-latest",
+    "mistral-medium-3.5": "mistral-large-latest",
+    "codestral-latest": "mistral-large-latest",
+    # Local open weights
     "llama3.2": "qwen3:30b",
     "llama3.1": "llama4:scout",
     "Meta-Llama-3.1-8B-Instruct": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
@@ -803,24 +1184,71 @@ MODEL_ALIASES: dict[str, str] = {
 
 # Per-provider production defaults (registry + clients + TUI read these).
 PROVIDER_DEFAULTS: dict[str, str] = {
-    "openai": "gpt-5-mini",
-    "anthropic": "claude-sonnet-5",
-    "gemini": "gemini-3.5-flash",
-    "azure": "gpt-5-mini",
+    "openai": "gpt-6.1-terra",
+    "anthropic": "claude-sonnet-5-5",
+    "gemini": "gemini-4-hydrogen",
+    "azure": "gpt-6.1-terra",
     "ollama": "qwen3:30b",
     "vllm": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
     "openrouter": "qwen/qwen3-30b-a3b",
-    "litellm": "gpt-5-mini",
+    "litellm": "gpt-6.1-terra",
     "together": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
     "groq": "llama-3.3-70b-versatile",
-    "mistral": "mistral-large-latest",
-    "deepseek": "deepseek-v4-flash",
+    "mistral": "mistral-small-latest",
+    "deepseek": "deepseek-flash",
     "cohere": "command-r-plus",
-    "qwen": "qwen3-max",
+    "qwen": "qwen3.8-flash",
 }
 
 # Default training student (Unsloth SFT/GRPO recipes + export builders).
 DEFAULT_TRAINING_MODEL = "Qwen/Qwen3-8B"
+
+
+# Gateway prefixes seen in the wild: openai/gpt-..., :free, @2026-09-01.
+_GATEWAY_PREFIXES = ("openai/", "anthropic/", "google/", "meta-llama/", "mistralai/", "deepseek/")
+
+
+def normalize_model_id(model: str) -> str:
+    """Strip gateway decorations from *model* (``openai/gpt-6.1-terra:free``)."""
+    candidate = model.strip()
+    for prefix in _GATEWAY_PREFIXES:
+        if candidate.startswith(prefix) and candidate not in MODEL_CATALOG:
+            candidate = candidate[len(prefix) :]
+            break
+    for separator in (":", "@"):
+        if separator in candidate and candidate not in MODEL_CATALOG:
+            head = candidate.split(separator, 1)[0]
+            if head in MODEL_CATALOG:
+                candidate = head
+    return candidate
+
+
+def catalog_info(model: str) -> ModelInfo | None:
+    """Return the catalog row for *model* (gateway ids normalized), or None."""
+    candidate = normalize_model_id(model)
+    return MODEL_CATALOG.get(candidate) or MODEL_CATALOG.get(MODEL_ALIASES.get(candidate, ""))
+
+
+def token_limit_param(model: str) -> str:
+    """Request key that carries the output-token limit for *model*.
+
+    Reasoning-era OpenAI models reject ``max_tokens``; older ones reject
+    ``max_completion_tokens``. Driven by the catalog so a new model generation
+    cannot silently fall back to the wrong key.
+    """
+    info = catalog_info(model)
+    if info and info.get("tokens_param"):
+        return str(info["tokens_param"])
+    normalized = normalize_model_id(model)
+    if normalized.startswith(("o1", "o3", "o4", "gpt-5", "gpt-6")):
+        return "max_completion_tokens"
+    return "max_tokens"
+
+
+def supports_thinking(model: str) -> bool:
+    """True when *model* emits reasoning / thinking traces."""
+    info = catalog_info(model)
+    return bool(info and info.get("supports_thinking"))
 
 
 def pricing_table() -> dict[str, dict[str, float]]:

@@ -52,7 +52,7 @@ from ..core.cache import CacheManager
 from ..core.checkpoint import CheckpointManager
 from ..core.config_file import find_config_file, generate_default_config, load_config
 from ..core.json_utils import safe_json_load
-from ..core.update_checker import check_pypi_version
+from ..core.update_checker import RELEASES_PAGE, check_latest_version
 from ..synthesis.models.registry import get as get_provider_info
 from ..synthesis.models.registry import list_select_choices
 
@@ -65,6 +65,7 @@ from .modes.base import (
     get_template,
 )
 from .options import (
+    DEFAULT_MODEL,
     chunker_choices,
     conversation_mode_choices,
     export_format_choices,
@@ -432,11 +433,11 @@ class SynthesizeTab(Container):
                     classes="form-select",
                 )
                 yield Label("Model:", classes="form-label")
-                yield Input(value="gpt-5-mini", id="synth-model", classes="form-input")
+                yield Input(value=DEFAULT_MODEL, id="synth-model", classes="form-input")
 
             # Simple mode: provider/model tip
             yield Static(
-                "[dim]💡 Use [bold]gpt-5-mini[/bold] for balanced quality or [bold]ollama[/bold] with [bold]qwen3:30b[/bold] for free local generation.[/dim]",
+                f"[dim]💡 Use [bold]{DEFAULT_MODEL}[/bold] for balanced quality or [bold]ollama[/bold] with [bold]qwen3:30b[/bold] for free local generation.[/dim]",
                 classes="simple-only",
             )
 
@@ -486,7 +487,7 @@ class SynthesizeTab(Container):
             "input": self.query_one("#synth-input", Input).value.strip() or "./chunks.json",
             "output": self.query_one("#synth-output", Input).value.strip() or "./conversations.json",
             "provider": self.query_one("#synth-provider", Select).value or "openai",
-            "model": self.query_one("#synth-model", Input).value.strip() or "gpt-5-mini",
+            "model": self.query_one("#synth-model", Input).value.strip() or DEFAULT_MODEL,
             "base_url": self.query_one("#synth-base-url", Input).value.strip() or None,
             "concurrency": int(self.query_one("#synth-concurrency", Input).value or "5"),
             "rpm": int(self.query_one("#synth-rpm", Input).value or "60"),
@@ -786,7 +787,7 @@ class FullPipelineTab(Container):
                         classes="form-select",
                     )
                     yield Label("Model:", classes="form-label")
-                    yield Input(value="gpt-5-mini", id="full-model", classes="form-input")
+                    yield Input(value=DEFAULT_MODEL, id="full-model", classes="form-input")
                 # Expert-only synthesis controls
                 with Horizontal(classes="form-row expert-only"):
                     yield Label("Concurrency:", classes="form-label")
@@ -849,7 +850,7 @@ class FullPipelineTab(Container):
             "auto_detect": self.query_one("#full-auto", Switch).value,
             "chunker": self.query_one("#full-chunker", Select).value or "auto",
             "provider": self.query_one("#full-provider", Select).value or "openai",
-            "model": self.query_one("#full-model", Input).value.strip() or "gpt-5-mini",
+            "model": self.query_one("#full-model", Input).value.strip() or DEFAULT_MODEL,
             "concurrency": int(self.query_one("#full-concurrency", Input).value or "5"),
             "rpm": int(self.query_one("#full-rpm", Input).value or "60"),
             "mode": self.query_one("#full-mode", Select).value or "default",
@@ -1333,8 +1334,8 @@ class DistillAlignApp(App):
         self.push_screen(HelpOverlay())
 
     def _check_update_worker(self) -> None:
-        """Worker thread: check PyPI for a newer version and notify if available."""
-        latest = check_pypi_version()
+        """Worker thread: check GitHub Releases for a newer version."""
+        latest = check_latest_version()
         if latest:
             self.call_from_thread(self._show_update_notification, latest)
 
@@ -1342,10 +1343,10 @@ class DistillAlignApp(App):
         """Show update notification on the main thread."""
         log_view = self.query_one("#log-view", RichLog)
         log_view.write(
-            f"[yellow]⚠ Update available: v{__version__} → v{latest}. Run: pip install --upgrade distill-align[/yellow]"
+            f"[yellow]⚠ Update available: v{__version__} → v{latest}. Download it from {RELEASES_PAGE}[/yellow]"
         )
         self.notify(
-            f"Update available: v{__version__} → v{latest}",
+            f"Update available: v{__version__} → v{latest} — see Releases",
             timeout=8,
         )
 
@@ -1477,7 +1478,7 @@ class DistillAlignApp(App):
                 full_tab = self.query_one(FullPipelineTab)
                 full_tab.query_one("#full-source", Input).value = config.get("source", "./data")
                 full_tab.query_one("#full-provider", Select).value = config.get("provider", "openai")
-                full_tab.query_one("#full-model", Input).value = config.get("model", "gpt-5-mini")
+                full_tab.query_one("#full-model", Input).value = config.get("model", DEFAULT_MODEL)
                 full_tab.query_one("#full-output-dir", Input).value = config.get("output_dir", "./output")
                 full_tab.query_one("#full-format", Select).value = config.get("format", "sharegpt")
 
@@ -1598,7 +1599,7 @@ class DistillAlignApp(App):
                 if "overlap" in result:
                     full_tab.query_one("#full-overlap", Input).value = str(result["overlap"])
                 full_tab.query_one("#full-provider", Select).value = result.get("provider", "openai")
-                full_tab.query_one("#full-model", Input).value = result.get("model", "gpt-5-mini")
+                full_tab.query_one("#full-model", Input).value = result.get("model", DEFAULT_MODEL)
                 if "concurrency" in result:
                     full_tab.query_one("#full-concurrency", Input).value = str(result["concurrency"])
                 if "rpm" in result:
@@ -2009,7 +2010,7 @@ class DistillAlignApp(App):
                 "input": input_path_str or "./chunks.json",
                 "output": output or "./conversations.json",
                 "provider": provider or "openai",
-                "model": model or "gpt-5-mini",
+                "model": model or DEFAULT_MODEL,
                 "base_url": base_url or None,
                 "concurrency": concurrency or 5,
                 "rpm": rpm or 60,

@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # Synthesis
     llm_provider: str = "openai"  # openai, anthropic, gemini, azure, ollama, vllm, qwen, openrouter, ...
-    llm_model: str = "gpt-5-mini"
+    llm_model: str = "gpt-6.1-terra"
     llm_base_url: str | None = None
     llm_api_key: str | None = None
     llm_max_concurrency: int = Field(default=5, ge=1)

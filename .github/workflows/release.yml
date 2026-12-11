@@ -4,25 +4,79 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0). Created at the current commit when it does not exist."
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write  # create the tag and the GitHub Release
 
 jobs:
-  publish:
-    name: Publish to PyPI
+  release:
+    name: Test, build and release
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write  # For trusted publishing
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install build dependencies
+          cache: "pip"
+
+      - name: Install Poetry
         run: |
           python -m pip install --upgrade pip
-          pip install build poetry
+          pip install poetry
+
+      - name: Resolve the release tag
+        id: meta
+        run: |
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tag matches pyproject.toml
+        run: |
+          version=$(poetry version --short)
+          if [ "$version" != "${{ steps.meta.outputs.version }}" ]; then
+            echo "::error::pyproject.toml says $version but the release tag is ${{ steps.meta.outputs.version }}"
+            exit 1
+          fi
+
+      - name: Install and test
+        run: |
+          poetry config virtualenvs.create false
+          poetry install --no-interaction --with dev,benchmark,property
+          poetry run pytest tests/ --tb=short -q --ignore=tests/benchmarks --ignore=tests/screenshots
+
       - name: Build package
         run: poetry build
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+
+      - name: Smoke-test the built wheel
+        # The wheel attached to the release must install and run on its own.
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install --no-input dist/*.whl
+          /tmp/smoke/bin/distill-align --help
+          /tmp/smoke/bin/distill-align version
+
+      - name: Compose release notes
+        run: |
+          notes=".github/RELEASE_NOTES/${{ steps.meta.outputs.tag }}.md"
+          if [ -f "$notes" ]; then
+            cp "$notes" release-body.md
+          else
+            printf 'Distill-Align %s\n\nSee CHANGELOG.md for the full list of changes.\n' \
+              "${{ steps.meta.outputs.version }}" > release-body.md
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          packages-dir: dist/
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Distill-Align ${{ steps.meta.outputs.version }}
+          body_path: release-body.md
+          generate_release_notes: true
+          files: dist/*

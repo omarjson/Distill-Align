@@ -14,7 +14,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Label, Static
 
-from ..modes.base import BUILTIN_TEMPLATES
+from ..modes.base import BUILTIN_TEMPLATES, DEFAULT_MODEL
 
 
 class QuickStartWizard(ModalScreen[dict[str, Any] | None]):
@@ -158,7 +158,7 @@ class QuickStartWizard(ModalScreen[dict[str, Any] | None]):
     def _render_step3(self) -> str:
         """Step 3: provider / model."""
         provider = self._result.get("provider", "openai")
-        model = self._result.get("model", "gpt-5-mini")
+        model = self._result.get("model", DEFAULT_MODEL)
 
         try:
             from ...synthesis.models.registry import list_names
@@ -171,7 +171,7 @@ class QuickStartWizard(ModalScreen[dict[str, Any] | None]):
             f"[bold]Provider[/bold]: [green]{provider}[/green]\n"
             f"[bold]Model[/bold]:    [green]{model}[/green]\n\n"
             f"[dim]Available providers: {available}[/dim]\n\n"
-            "[dim italic]💡 Tip: Start with [bold]gpt-5-mini[/bold] for fast, cheap results.[/dim italic]"
+            f"[dim italic]💡 Tip: Start with [bold]{DEFAULT_MODEL}[/bold] for fast, cheap results.[/dim italic]"
         )
 
     @on(Button.Pressed, "#wizard-next")
@@ -208,7 +208,7 @@ def wizard_result_to_full_config(result: dict[str, Any]) -> dict[str, Any] | Non
         "source": "./data",
         "output_dir": "./output",
         "provider": "openai",
-        "model": "gpt-5-mini",
+        "model": DEFAULT_MODEL,
     }
 
     # Merge from result

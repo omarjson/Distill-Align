@@ -175,7 +175,9 @@ async def test_chat_timeout(client: OpenAIClient, httpx_mock: HTTPXMock) -> None
 
 @pytest.mark.asyncio
 async def test_chat_with_max_tokens(client: OpenAIClient, httpx_mock: HTTPXMock) -> None:
-    """Test that max_tokens is sent in the payload."""
+    """The token limit goes in the key the catalog assigns to this model."""
+    from distill_align.synthesis.models.catalog import token_limit_param
+
     httpx_mock.add_response(
         url="https://api.openai.com/v1/chat/completions",
         method="POST",
@@ -185,13 +187,43 @@ async def test_chat_with_max_tokens(client: OpenAIClient, httpx_mock: HTTPXMock)
 
     await client.chat(messages=[_msg(content="Hi")], max_tokens=100)
 
-    # Verify max_tokens was included
     request = httpx_mock.get_request()
     assert request is not None
     import json as _json
 
     body = _json.loads(request.content)
-    assert body["max_tokens"] == 100
+    key = token_limit_param(client.model)
+    assert body[key] == 100
+    # Never both keys: strict OpenAI-compatible servers reject that payload.
+    other = "max_tokens" if key == "max_completion_tokens" else "max_completion_tokens"
+    assert other not in body
+
+
+@pytest.mark.asyncio
+async def test_chat_with_reasoning_model_token_key(httpx_mock: HTTPXMock) -> None:
+    """gpt-6.x only accepts max_completion_tokens (driven by the catalog)."""
+    client = OpenAIClient(
+        base_url="https://api.openai.com/v1",
+        api_key="test-key-not-real",
+        model="gpt-6.2-sol",
+        timeout=10.0,
+    )
+    httpx_mock.add_response(
+        url="https://api.openai.com/v1/chat/completions",
+        method="POST",
+        json=_mock_chat_response(model="gpt-6.2-sol"),
+        status_code=200,
+    )
+
+    await client.chat(messages=[_msg(content="Hi")], max_tokens=64)
+
+    request = httpx_mock.get_request()
+    assert request is not None
+    import json as _json
+
+    body = _json.loads(request.content)
+    assert body["max_completion_tokens"] == 64
+    assert "max_tokens" not in body
 
 
 @pytest.mark.asyncio

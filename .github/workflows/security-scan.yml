@@ -6,45 +6,38 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '0 6 * * 1'  # Weekly on Monday
+    - cron: "0 6 * * 1"  # Weekly on Monday
+
+permissions:
+  contents: read
 
 jobs:
   bandit:
     name: Bandit SAST
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - name: Install Bandit
         run: pip install bandit
       - name: Run Bandit
         run: bandit -r src/ -c pyproject.toml
 
-  safety:
-    name: Safety Dependency Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install Safety
-        run: pip install safety
-      - name: Check dependencies (Safety)
-        run: safety check --full-report
-
   pip-audit:
-    name: pip-audit
+    name: pip-audit (runtime dependencies)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Install pip-audit
-        run: pip install pip-audit
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install the package and pip-audit
+        run: |
+          python -m pip install --upgrade pip
+          pip install pip-audit .
       - name: Audit dependencies
         run: pip-audit
 
@@ -53,7 +46,22 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
+
+  safety:
+    name: Safety (advisory)
+    runs-on: ubuntu-latest
+    # Safety now needs a (free) account; keep it advisory instead of blocking.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Safety
+        run: pip install safety
+      - name: Check dependencies (Safety)
+        run: safety check --full-report
