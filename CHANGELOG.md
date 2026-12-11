@@ -82,6 +82,23 @@ the dependency set, and rewires the model catalog to the December-2026 lineup.
 - **Catalog tests** (duplicates, complete rows, provider defaults, aliases,
   pricing, token-limit key, thinking flags, gateway IDs), MCP registration
   tests, and CLI tests for `models`.
+- **Project branding and documentation**: an SVG logo (wordmark + mark), a
+  pipeline diagram, an architecture diagram, MkDocs logo/favicon, a rewritten
+  README with use cases, comparison, benchmarks and examples, and new pages
+  `docs/use-cases.md`, `docs/comparison.md`, `docs/benchmarks.md` and
+  `docs/examples.md`.
+- **A realistic sample corpus and offline examples**: three new sample documents
+  (Markdown note with a table, Python module, 18-row model CSV), 4 pre-built
+  chunks, 8 judged conversations with a score gap, and
+  `examples/06_evaluate_and_export.py`, which runs the eval gate, builds
+  preference pairs and exports 12 formats without an API key.
+- **Corpus benchmark** (`tests/benchmarks/test_corpus.py`): 200 generated
+  documents through ingest, every formatter and validation; the benchmark job
+  now posts a min/mean/median/max table to its run summary and installs
+  `pyarrow` so Parquet is included.
+- **`ingest --chunker` and `--scan-pii`**: the ingestion config could already do
+  both, but the CLI had no flags for them; unknown chunkers now exit with the
+  list of valid names.
 
 ### Security
 

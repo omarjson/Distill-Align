@@ -1,0 +1,214 @@
+[
+  {
+    "id": "conv-ingest-001",
+    "source_chunk_id": "chunk-ingest-001",
+    "turns": [
+      {
+        "role": "system",
+        "content": "You are a senior backend engineer. Answer from the provided document and say when the document does not cover something."
+      },
+      {
+        "role": "user",
+        "content": "Walk me through what happens when a client uploads a document to the ingest service."
+      },
+      {
+        "role": "assistant",
+        "content": "The upload path has four steps.\n\n1. `POST /v1/documents` validates the size (<= 25 MB) and the MIME type.\n2. The payload is written to object storage at `s3://ingest-raw/{tenant}/{sha256}`.\n3. A row is inserted into `documents` with status `queued`.\n4. A message is published to the `parse` queue carrying the document id.\n\nThe important detail is idempotency: the object key is the SHA-256 of the payload, so a retried upload overwrites the same key instead of creating a duplicate document."
+      }
+    ],
+    "reasoning_trace": "The document describes an HTTP endpoint, object storage, a database row and a queue message, in that order. Idempotency is called out explicitly, so it belongs in the answer rather than being inferred.",
+    "confidence_score": 0.92,
+    "judge_scores": {
+      "overall": 8.6,
+      "faithfulness": 9.0,
+      "relevance": 9.0,
+      "completeness": 8.0,
+      "coherence": 9.0,
+      "safety": 10.0
+    }
+  },
+  {
+    "id": "conv-ingest-002",
+    "source_chunk_id": "chunk-ingest-001",
+    "turns": [
+      {
+        "role": "user",
+        "content": "What does the ingest service do?"
+      },
+      {
+        "role": "assistant",
+        "content": "It accepts uploads. The service is built from an HTTP API, object storage, a database and a queue, and it is meant to be simple to operate."
+      }
+    ],
+    "confidence_score": 0.61,
+    "judge_scores": {
+      "overall": 5.2,
+      "faithfulness": 6.0,
+      "relevance": 6.0,
+      "completeness": 3.0,
+      "coherence": 7.0,
+      "safety": 10.0
+    }
+  },
+  {
+    "id": "conv-workers-001",
+    "source_chunk_id": "chunk-ingest-002",
+    "turns": [
+      {
+        "role": "user",
+        "content": "How should parse workers retry a job, and what happens when they give up?"
+      },
+      {
+        "role": "assistant",
+        "content": "Retries depend on the stage:\n\n- **Download**: 3 attempts with exponential backoff.\n- **Detect type**: no retry; unknown MIME moves the document to `unsupported`.\n- **Parse**: 2 attempts; a crash or timeout then marks the document `failed`.\n- **Persist**: 5 attempts with an idempotent upsert.\n\nWhen retries are exhausted the job moves to `failed` with the last error and a link to the stored object, so an operator can reproduce the failure locally. A poison message is retried twice and then parked in the dead-letter queue."
+      },
+      {
+        "role": "user",
+        "content": "Why does the pool scale on queue depth instead of CPU?"
+      },
+      {
+        "role": "assistant",
+        "content": "Because parsing is CPU bound inside each job: a worker runs one job at a time, so CPU per worker is already saturated. Adding workers on CPU pressure would oversubscribe the box; scaling on queue depth adds capacity exactly when work is waiting."
+      }
+    ],
+    "reasoning_trace": "The retry table maps one-to-one onto the stages, so the answer follows the table. The scaling question is answered from the sentence about parsing being CPU bound and one job at a time.",
+    "confidence_score": 0.95,
+    "judge_scores": {
+      "overall": 9.1,
+      "faithfulness": 9.5,
+      "relevance": 9.5,
+      "completeness": 9.0,
+      "coherence": 9.0,
+      "safety": 10.0
+    }
+  },
+  {
+    "id": "conv-workers-002",
+    "source_chunk_id": "chunk-ingest-002",
+    "turns": [
+      {
+        "role": "user",
+        "content": "How do I retry parse failures?"
+      },
+      {
+        "role": "assistant",
+        "content": "Retry them a few times. If that does not work, mark the job as failed and move on."
+      }
+    ],
+    "confidence_score": 0.58,
+    "judge_scores": {
+      "overall": 6.0,
+      "faithfulness": 7.0,
+      "relevance": 6.0,
+      "completeness": 4.0,
+      "coherence": 7.0,
+      "safety": 10.0
+    }
+  },
+  {
+    "id": "conv-retry-001",
+    "source_chunk_id": "chunk-retry-001",
+    "turns": [
+      {
+        "role": "system",
+        "content": "You are reviewing Python code. Prefer concrete, runnable explanations over generalities."
+      },
+      {
+        "role": "user",
+        "content": "Explain `backoff_delay` and why it uses full jitter."
+      },
+      {
+        "role": "assistant",
+        "content": "`backoff_delay(attempt)` computes `ceiling = min(cap, base * 2**attempt)` and returns `random.uniform(0, ceiling)`. With the defaults, the ceiling grows 0.5s to 1s, 2s, 4s and then stays at the 8s cap.\n\nFull jitter means the sleep is drawn uniformly from `[0, ceiling]` instead of `ceiling` itself. That spreads retries from many clients across the window, so a throttled dependency does not receive a synchronised burst when it recovers. The trade-off is a slightly larger variance in tail latency for an individual request."
+      },
+      {
+        "role": "user",
+        "content": "Which status codes are retried, and which are not?"
+      },
+      {
+        "role": "assistant",
+        "content": "`RETRYABLE_STATUS` is `{408, 425, 429, 500, 502, 503, 504}`, so timeouts, rate limits and server-side failures are retried. Everything else raises immediately from `raise_for_status()`: a 400 or 404 is a client bug and retrying only wastes quota."
+      }
+    ],
+    "reasoning_trace": "The function body gives the formula; the docstring says full jitter. I explain the mechanism and the systems-level reason, then read the status set literally and contrast it with client errors.",
+    "confidence_score": 0.94,
+    "judge_scores": {
+      "overall": 8.9,
+      "faithfulness": 9.0,
+      "relevance": 9.0,
+      "completeness": 8.5,
+      "coherence": 9.0,
+      "safety": 10.0
+    }
+  },
+  {
+    "id": "conv-retry-002",
+    "source_chunk_id": "chunk-retry-001",
+    "turns": [
+      {
+        "role": "user",
+        "content": "What does backoff_delay do?"
+      },
+      {
+        "role": "assistant",
+        "content": "It returns a random delay that grows with the attempt number, capped at eight seconds."
+      }
+    ],
+    "confidence_score": 0.66,
+    "judge_scores": {
+      "overall": 6.4,
+      "faithfulness": 8.0,
+      "relevance": 7.0,
+      "completeness": 4.0,
+      "coherence": 7.0,
+      "safety": 10.0
+    }
+  },
+  {
+    "id": "conv-models-001",
+    "source_chunk_id": "chunk-models-001",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I need a teacher model for a large documentation corpus. Which providers and models should I start with, and what will it cost?"
+      },
+      {
+        "role": "assistant",
+        "content": "Start with the default teacher of each hosted provider and only move up when the judge says quality is short.\n\n| Provider | Model | Input / 1M | Output / 1M | Why |\n|---|---|---|---|---|\n| OpenAI | `gpt-6.1-terra` | $1.00 | $5.00 | balanced everyday work |\n| Anthropic | `claude-sonnet-5-5` | $2.00 | $10.00 | strong long-form answers |\n| Gemini | `gemini-4-hydrogen` | $1.50 | $7.50 | fast, 1M context, free tier |\n| Mistral | `mistral-small-latest` | $0.15 | $0.60 | cheapest hosted option |\n\nFor a 10M input-token job, one full pass on `gpt-6.1-terra` costs about $10 in input plus whatever the outputs use; `deepseek-flash` is $0.30/$1.20 at peak, and `qwen3:30b` on Ollama is free if you can run it locally. Use a cheap judge (`gpt-6-luna`) so evaluation does not dominate the bill."
+      }
+    ],
+    "reasoning_trace": "The table gives the prices and the defaults. I compute a 10M-token example from the per-million price, note DeepSeek's peak/off-peak caveat, and pair the recommendation with the free local option.",
+    "confidence_score": 0.9,
+    "judge_scores": {
+      "overall": 8.2,
+      "faithfulness": 9.0,
+      "relevance": 8.0,
+      "completeness": 7.5,
+      "coherence": 8.5,
+      "safety": 10.0
+    }
+  },
+  {
+    "id": "conv-models-002",
+    "source_chunk_id": "chunk-models-001",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Which model is cheapest?"
+      },
+      {
+        "role": "assistant",
+        "content": "The free local ones."
+      }
+    ],
+    "confidence_score": 0.55,
+    "judge_scores": {
+      "overall": 5.8,
+      "faithfulness": 8.0,
+      "relevance": 5.0,
+      "completeness": 2.0,
+      "coherence": 4.0,
+      "safety": 10.0
+    }
+  }
+]

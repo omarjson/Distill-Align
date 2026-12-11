@@ -1,4 +1,4 @@
-.PHONY: help install install-all install-dev lock test test-unit test-integration test-bench test-property screenshots lint format type-check clean build docs docs-serve pre-commit check
+.PHONY: help install install-all install-dev lock test test-unit test-integration test-bench bench test-property screenshots lint format type-check clean build docs docs-serve pre-commit check
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -29,6 +29,8 @@ test-property: ## Run property-based tests (Hypothesis)
 
 test-bench: ## Run benchmarks (no coverage gate)
 	poetry run pytest tests/benchmarks --benchmark-only --no-cov
+
+bench: test-bench ## Alias for test-bench
 
 screenshots: ## Regenerate docs/assets/screenshots from real TUI/CLI runs
 	poetry run pytest tests/screenshots -m screenshots --no-cov -o addopts="-q"

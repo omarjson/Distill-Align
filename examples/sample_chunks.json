@@ -1,0 +1,64 @@
+[
+  {
+    "id": "chunk-ingest-001",
+    "content": "## Request path\n\n1. `POST /v1/documents` validates size (<= 25 MB) and MIME type.\n2. The object is written to `s3://ingest-raw/{tenant}/{sha256}`.\n3. A row is inserted into `documents` with status `queued`.\n4. A job is published to the `parse` queue with the document id.\n\nUploads are idempotent: the SHA-256 of the payload is the object key, so a retried upload never creates a second copy.",
+    "metadata": {
+      "source_type": "markdown",
+      "file_path": "examples/sample_data/architecture_notes.md",
+      "file_name": "architecture_notes.md",
+      "title": "Ingest service — architecture notes",
+      "section_headers": ["Ingest service — architecture notes", "Request path"],
+      "page_number": null,
+      "line_start": 6,
+      "line_end": 15,
+      "custom_tags": {"domain": "backend", "sample": "true"}
+    },
+    "tokens": 96
+  },
+  {
+    "id": "chunk-ingest-002",
+    "content": "## Parse workers\n\nWorkers pull from the `parse` queue, download the object, and run the parser for the detected type. Parsing is CPU bound, so workers run one job at a time and the pool scales on queue depth rather than on CPU.\n\n| Stage | Failure handling | Retry |\n|---|---|---|\n| Download | object missing / 403 | 3 attempts, exponential backoff |\n| Detect type | unknown MIME | no retry, status `unsupported` |\n| Parse | parser crash / timeout | 2 attempts, then `failed` |\n| Persist | database timeout | 5 attempts, idempotent upsert |\n\nA job that exhausts its retries is moved to `failed` with the last error and a link to the stored object, so an operator can reproduce it locally.",
+    "metadata": {
+      "source_type": "markdown",
+      "file_path": "examples/sample_data/architecture_notes.md",
+      "file_name": "architecture_notes.md",
+      "title": "Ingest service — architecture notes",
+      "section_headers": ["Ingest service — architecture notes", "Parse workers"],
+      "page_number": null,
+      "line_start": 18,
+      "line_end": 32,
+      "custom_tags": {"domain": "backend", "has_table": "true"}
+    },
+    "tokens": 148
+  },
+  {
+    "id": "chunk-retry-001",
+    "content": "RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})\n\n\nclass RetryExhausted(RuntimeError):\n    \"\"\"Raised when every attempt failed.\"\"\"\n\n    def __init__(self, attempts: int, last_error: BaseException) -> None:\n        super().__init__(f\"gave up after {attempts} attempts: {last_error}\")\n        self.attempts = attempts\n        self.last_error = last_error\n\n\ndef backoff_delay(attempt: int, base: float = 0.5, cap: float = 8.0) -> float:\n    \"\"\"Exponential backoff with full jitter.\"\"\"\n    ceiling = min(cap, base * (2**attempt))\n    return random.uniform(0, ceiling)",
+    "metadata": {
+      "source_type": "code",
+      "file_path": "examples/sample_data/retry_utils.py",
+      "file_name": "retry_utils.py",
+      "title": "Retry helpers for outbound HTTP calls",
+      "language": "python",
+      "module_path": "examples/sample_data/retry_utils.py",
+      "section_headers": ["Retry helpers for outbound HTTP calls"],
+      "line_start": 17,
+      "line_end": 34,
+      "custom_tags": {"domain": "backend", "sample": "true"}
+    },
+    "tokens": 112
+  },
+  {
+    "id": "chunk-models-001",
+    "content": "provider,model,context,input_per_mtok,output_per_mtok,status,notes\nopenai,gpt-6.1-terra,1050000,1.00,5.00,current,default teacher\nanthropic,claude-sonnet-5-5,1000000,2.00,10.00,current,default teacher\ngemini,gemini-4-hydrogen,1000000,1.50,7.50,current,default teacher\ndeepseek,deepseek-flash,1000000,0.30,1.20,current,peak rates; off-peak is half\nmistral,mistral-small-latest,128000,0.15,0.60,current,Small 4; default teacher\nqwen,qwen3:30b,256000,0.00,0.00,local,Ollama; Apache 2.0",
+    "metadata": {
+      "source_type": "text",
+      "file_path": "examples/sample_data/model_matrix.csv",
+      "file_name": "model_matrix.csv",
+      "title": "Teacher model matrix",
+      "section_headers": ["Teacher model matrix"],
+      "custom_tags": {"format": "csv", "sample": "true"}
+    },
+    "tokens": 88
+  }
+]

@@ -1,5 +1,7 @@
 # Distill-Align
 
+<img src="docs/assets/logo.svg" alt="Distill-Align — مصنع استخلاص الاستدلال المنظَّم" width="640">
+
 [![Python 3.11–3.14](https://img.shields.io/badge/python-3.11%E2%80%933.14-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/omarjson/Distill-Align/actions/workflows/ci.yml/badge.svg)](https://github.com/omarjson/Distill-Align/actions/workflows/ci.yml)
@@ -16,9 +18,27 @@
 
 🌐 **English**: [README.md](README.md)
 
-📖 **الوثائق**: [omarjson.github.io/Distill-Align](https://omarjson.github.io/Distill-Align/) · [البنية](docs/architecture.md) · [الاختبار](docs/testing.md) · [النماذج والأسعار](docs/models.md)
+📖 **الوثائق**: [omarjson.github.io/Distill-Align](https://omarjson.github.io/Distill-Align/) · [البنية](docs/architecture.md) · [حالات الاستخدام](docs/use-cases.md) · [المقارنة](docs/comparison.md) · [القياس](docs/benchmarks.md) · [الاختبار](docs/testing.md) · [النماذج والأسعار](docs/models.md)
 
 ---
+
+![مسار العمل في Distill-Align](docs/assets/pipeline.svg)
+
+## لماذا Distill-Align
+
+- **المراحل الثلاث ملفات.** `chunks.json` و`conversations.json` يفصلان بين
+  المراحل، فيمكنك فحص أي خطوة أو تعديلها أو استبدالها بسكربت خاص بك.
+- **كتالوج واحد هو المصدر.** معرّفات النماذج وأسعارها ونوافذ سياقها وحالتها
+  ومفتاح حدّ الرموز كلها في `synthesis/models/catalog.py`، ويقرأها CLI وTUI
+  وحاسب التكلفة وسجل المزوّدين. يعرضها الأمر `distill-align models`.
+- **تماثل المزوّدين بلا حزم SDK.** كل عميل غلاف صغير حول `httpx` مع مخرجات
+  منظَّمة تُترجم لكل مزوّد (OpenAI `json_schema`، Anthropic `output_config`،
+  Gemini `responseSchema`، Ollama `format`، vLLM `guided_json`).
+- **هندسة مجموعات البيانات مدمجة.** التخزين المؤقت ونقاط الاستئناف وإزالة
+  التكرار والتحقق وتقسيم البيانات وبطاقة المجموعة جزء من المسار لا وصفات
+  في دفتر ملاحظات.
+- **الواجهة النصية هي سطر الأوامر.** النماذج والقوالب والمعالج تُعبَّأ من نفس
+  السجل والكتالوج، فلا تختلف الواجهتان.
 
 ## لمحة سريعة
 
@@ -70,6 +90,75 @@
 - **الكتالوج محدَّث إلى ديسمبر 2026** مع أعلام القدرات (`tokens_param`،
   `supports_thinking`، `max_output`) وإبقاء المعرّفات المسحوبة كأسماء بديلة.
   راجع [CHANGELOG.md](CHANGELOG.md).
+
+## حالات الاستخدام
+
+| تريد أن… | الوضع | الناتج |
+|---|---|---|
+| تجيب عن أسئلة حول وثائقك | `qa` / `teach` / `explain` | `hf_messages`، `sharegpt` |
+| تشرح كودك وتصحّح أخطاءه | `debug` / `review` | `chatml`، `hf_messages` |
+| تدرّب مُجيب RAG مستندًا إلى المصادر | `rag_qa` | `rag_qa` (ومجموعة تقييم للاسترجاع أيضًا) |
+| تعلّم استدعاء الأدوات | `tool_call` | `agent` |
+| تجعل سلوك السلامة صريحًا | `constitutional` | `sharegpt`، `preference` |
+| تحتفظ بآثار تفكير المعلّم | `distill` | `hf_messages` |
+| تبني بيانات DPO/ORPO/KTO/GRPO | أي وضع + `--judge` | `preference`، `dpo`، `orpo`، `kto`، `grpo` |
+| تحجب البيانات الحساسة قبل الإرسال | — + `--scan-pii` | `chunks.json` بعد الحجب |
+
+عشرة سيناريوهات عملية بالأوامر والنواتج: [docs/use-cases.md](docs/use-cases.md).
+
+## كيف يقارن
+
+| | Distill-Align | distilabel | synthetic-data-kit | Curator | alignment-handbook | Unsloth |
+|---|---|---|---|---|---|---|
+| الشكل | CLI + TUI + واجهة برمجية من الطرف إلى الطرف | مكتبة قابلة للتركيب | CLI يعتمد vLLM | مكتبة قابلة للتركيب | وصفات تدريب | مكتبة تدريب |
+| محمّلات ومقطِّعات مستندات | ✓ مدمجة | جزئي | جزئي | — | — | — |
+| مزوّدون مستضافون | 14 | كثير | vLLM أولًا | vLLM/LiteLLM | عبر TRL | — |
+| حكم LLM مدمج | ✓ | ✓ (خطوات) | ✓ (curate) | — | — | — |
+| صيغ التفضيل | ✓ DPO/ORPO/KTO/GRPO | جزئي | جزئي | — | يدرّبها | يدرّبها |
+| سكربتات Unsloth | ✓ تُولَّد | — | — | — | — | ✓ |
+| الترخيص | MIT | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 |
+
+Distill-Align هو الخيار المتكامل ذو الرأي الواضح؛ وللرسوم البيانية الحرة أو
+عناقيد vLLM الضخمة أو التدريب فقط، قد تكون أداة أخرى أنسب. المصفوفة الكاملة
+في [docs/comparison.md](docs/comparison.md).
+
+## القياس
+
+تقيس المجموعة النصف المحلي من المسار: التحميل والتقطيع والصيغ والتحقق وتصدير
+كل صيغة من مجموعة اصطناعية من 200 مستند. زمن المعلّم مستبعَد عمدًا.
+
+```bash
+make bench
+poetry run pytest tests/benchmarks --benchmark-only --benchmark-json bench.json --no-cov
+```
+
+يشغّل CI المجموعة عند كل دفع إلى `main`، وينشر جدول `min / mean / median / max`
+في ملخّص التشغيل ويرفع `benchmark-results`. المنهجية وأحجام المجموعة وكيفية
+المقارنة بين الأجهزة: [docs/benchmarks.md](docs/benchmarks.md).
+
+## أمثلة
+
+| السكربت | يحتاج مفتاحًا | يعرض |
+|---|---|---|
+| `01_basic_ingest.py` | لا | استيعاب المجموعة النموذجية وطباعة الإحصاءات |
+| `02_synthesize_openai.py` | نعم | تحويل القطع إلى حوارات بمعلّم حقيقي |
+| `03_export_formats.py` | لا* | أربع صيغ مع تقسيم وبطاقة وتحقق |
+| `04_custom_prompts.py` | نعم | مطالبات Jinja مخصّصة |
+| `05_full_pipeline.py` | نعم | المسار الكامل من البداية إلى النهاية |
+| `06_evaluate_and_export.py` | **لا** | بوّابة الجودة ← أزواج التفضيل ← 12 صيغة |
+
+\* يستخدم ناتج `02`.
+
+```bash
+# جولة بلا مفتاح ولا شبكة
+python examples/01_basic_ingest.py
+python examples/06_evaluate_and_export.py
+```
+
+تتضمّن البيانات النموذجية أربعة مستندات (Markdown وPython وCSV ونص) وأربع
+قطع جاهزة وثماني محادثات مُقيَّمة بفجوة درجات، فتجرّب `evaluate` و`preference`
+وDPO وKTO وGRPO دون استهلاك أي رمز. التفاصيل وأشكال النواتج:
+[docs/examples.md](docs/examples.md).
 
 ## التثبيت
 

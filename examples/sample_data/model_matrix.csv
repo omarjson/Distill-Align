@@ -1,0 +1,19 @@
+provider,model,context,input_per_mtok,output_per_mtok,status,notes
+openai,gpt-6.2-astra,1050000,8.00,40.00,current,flagship reasoning
+openai,gpt-6.2-sol,1050000,2.00,10.00,current,everyday coding and agents
+openai,gpt-6.1-terra,1050000,1.00,5.00,current,default teacher
+openai,gpt-6-luna,1050000,0.10,0.50,current,cheap judge tier
+anthropic,claude-fable-5-2,1000000,8.00,40.00,current,demanding reasoning
+anthropic,claude-opus-5-5,1000000,4.00,20.00,current,agentic coding
+anthropic,claude-sonnet-5-5,1000000,2.00,10.00,current,default teacher
+anthropic,claude-haiku-5-5,1000000,0.10,0.50,current,volume tier
+gemini,gemini-4-carbon,1000000,4.00,20.00,current,strongest reasoning
+gemini,gemini-4-hydrogen,1000000,1.50,7.50,current,default teacher
+gemini,gemini-3.8-flash,1000000,0.75,3.75,current,promo through 2026-12-31
+deepseek,deepseek-flash,1000000,0.30,1.20,current,peak rates; off-peak is half
+deepseek,deepseek-v4-pro,1000000,1.32,3.96,current,peak rates; no vision
+mistral,mistral-large-latest,256000,0.70,2.10,current,Large 4
+mistral,mistral-small-latest,128000,0.15,0.60,current,Small 4; default teacher
+qwen,qwen3.8-max,1000000,0.55,3.50,current,coding and cowork
+qwen,qwen3.8-flash,1000000,0.10,0.40,current,default teacher
+qwen,qwen3:30b,256000,0.00,0.00,local,Ollama; Apache 2.0

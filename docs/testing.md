@@ -13,7 +13,7 @@ drawn by hand (see [Screenshots](#screenshots)).
 | Property | `tests/property/` | schema invariants with Hypothesis (round-trips, optional fields, score bounds) |
 | Integration | `tests/integration/` | a full ingest → synthesize (mocked teacher) → export run on temp dirs |
 | TUI pilot | `tests/unit/test_tui_pilot.py` | presses the real Run buttons headlessly: ingest, validate, evaluate and export run for real, synthesize against a mocked `synthesize_batch` |
-| Benchmarks | `tests/benchmarks/` | ingestion and formatting throughput (`pytest-benchmark`), no coverage gate |
+| Benchmarks | `tests/benchmarks/` | loading, chunking, every formatter from a 200-document corpus, validation (`pytest-benchmark`), no coverage gate |
 | Screenshots | `tests/screenshots/` | regenerates `docs/assets/screenshots/` from real TUI/CLI runs; opt-in only |
 
 ## Running them

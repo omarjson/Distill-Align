@@ -142,6 +142,28 @@ class TestCLIIngest:
         data = json.loads(output.read_text())
         assert len(data) > 0
 
+    def test_ingest_chunker_and_pii_flags(self, tmp_path):
+        """--chunker and --scan-pii reach IngestionConfig."""
+        md_file = tmp_path / "doc.md"
+        md_file.write_text("# Title\n\nContact me at person@example.com.\n", encoding="utf-8")
+        output = tmp_path / "out.json"
+        result = runner.invoke(
+            app,
+            ["ingest", str(md_file), "--output", str(output), "--chunker", "markdown", "--scan-pii"],
+        )
+        assert result.exit_code == 0
+        assert output.exists()
+        chunks = json.loads(output.read_text())
+        assert chunks
+        assert "person@example.com" not in chunks[0]["content"]
+
+    def test_ingest_rejects_unknown_chunker(self, tmp_path):
+        md_file = tmp_path / "doc.md"
+        md_file.write_text("# Title\n", encoding="utf-8")
+        result = runner.invoke(app, ["ingest", str(md_file), "--chunker", "nope"])
+        assert result.exit_code == 1
+        assert "Unknown chunker" in result.stdout
+
 
 class TestCLIExport:
     """Tests for export command."""

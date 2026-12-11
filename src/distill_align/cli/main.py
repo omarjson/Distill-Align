@@ -18,7 +18,7 @@ Commands:
 
 import asyncio
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast, get_args
 
 import typer  # type: ignore[import-not-found]
 from loguru import logger
@@ -97,6 +97,12 @@ def ingest(
         True, "--recursive/--no-recursive", "-r", flag_value=True, help="Search subdirectories"
     ),
     auto_detect: bool = typer.Option(True, "--auto/--no-auto", flag_value=True, help="Auto-detect file types"),
+    chunker: str = typer.Option(
+        "auto",
+        "--chunker",
+        help="Chunker: auto, markdown, code, recursive, semantic, parent_child, late",
+    ),
+    scan_pii: bool = typer.Option(False, "--scan-pii", help="Detect and redact secrets/PII in chunks"),
 ):
     """Ingest files and split into semantic chunks."""
     from ..ingestion.auto import AutoIngestionPipeline
@@ -104,7 +110,17 @@ def ingest(
 
     console.print(Panel.fit("📥 Ingestion Pipeline", style="bold blue"))
 
-    config = IngestionConfig(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+    allowed_chunkers = get_args(IngestionConfig.model_fields["chunker"].annotation)
+    if chunker not in allowed_chunkers:
+        console.print(f"[red]Unknown chunker: {chunker}. Choose one of: {', '.join(allowed_chunkers)}[/red]")
+        raise typer.Exit(1)
+
+    config = IngestionConfig(
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+        chunker=cast("Any", chunker),
+        scan_pii=scan_pii,
+    )
 
     source_path = Path(source)
     if not source_path.exists():

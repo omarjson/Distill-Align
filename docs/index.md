@@ -1,6 +1,6 @@
 # Distill-Align
 
-**The Structured Reasoning Extraction Factory**
+<img src="assets/logo.svg" alt="Distill-Align — the structured reasoning extraction factory" width="560">
 
 Generate high-quality fine-tuning datasets from raw domain data using frontier reasoning models as teachers.
 
@@ -19,11 +19,7 @@ Generate high-quality fine-tuning datasets from raw domain data using frontier r
 
 Distill-Align transforms raw content (documents, code, PDFs, web pages) into structured conversation datasets optimized for fine-tuning LLMs. It captures the reasoning traces of frontier models and refines them into clean, multi-turn Q&A formats.
 
-```
-Raw Files  ──▶  Ingestion  ──▶  Synthesis  ──▶  Export
-(PDF, MD,       (chunking)     (LLM teacher)   (ShareGPT,
- Code, HTML)                                   Alpaca, ...)
-```
+<img src="assets/pipeline.svg" alt="Raw data → ingestion → synthesis → export" width="100%">
 
 ## Quick Example
 
@@ -86,6 +82,30 @@ distill-align export --input conversations.json --format sharegpt --split
     ---
 
     How the stages, pipelines, catalog and providers are wired.
+
+-   :material-lightbulb-on-outline: **[Use cases](use-cases.md)**
+
+    ---
+
+    Ten worked scenarios, from docs Q&A to DPO data and local distillation.
+
+-   :material-scale-balance: **[Comparison](comparison.md)**
+
+    ---
+
+    How it compares with distilabel, synthetic-data-kit, Curator, Unsloth and others.
+
+-   :material-speedometer: **[Benchmarks](benchmarks.md)**
+
+    ---
+
+    What the suite measures, how to run it, and how to compare runs.
+
+-   :material-code-braces: **[Examples](examples.md)**
+
+    ---
+
+    Six runnable scripts and a sample corpus, two of them need no API key.
 
 -   :material-console: **[CLI Reference](cli-reference.md)**
 

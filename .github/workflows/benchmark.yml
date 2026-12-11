@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - "src/**/*.py"
+      - "tests/benchmarks/**"
   workflow_dispatch:
 
 jobs:
@@ -24,9 +25,40 @@ jobs:
           python -m pip install --upgrade pip
           pip install poetry
           poetry config virtualenvs.create false
-          poetry install --no-interaction --with benchmark
+          poetry install --no-interaction --with benchmark --extras parquet
       - name: Run benchmarks
         run: poetry run pytest tests/benchmarks/ --benchmark-only --benchmark-json output.json --no-cov
+      - name: Write the benchmark summary
+        if: always()
+        run: |
+          {
+            echo "## Benchmarks"
+            echo ""
+            echo "Local stages only: loading, chunking, formatting, validation. Provider latency is not measured."
+            echo ""
+            python - <<'PY'
+          import json
+          import pathlib
+
+          path = pathlib.Path("output.json")
+          if not path.exists():
+              print("_No benchmark output was produced._")
+              raise SystemExit(0)
+
+          data = json.loads(path.read_text())
+          print("| Benchmark | min | mean | median | max | rounds |")
+          print("|---|---:|---:|---:|---:|---:|")
+          for bench in data.get("benchmarks", []):
+              stats = bench["stats"]
+              print(
+                  f"| `{bench['name']}` | {stats['min'] * 1000:.2f} ms | {stats['mean'] * 1000:.2f} ms "
+                  f"| {stats['median'] * 1000:.2f} ms | {stats['max'] * 1000:.2f} ms | {stats['rounds']} |"
+              )
+          machine = data.get("machine_info", {})
+          print()
+          print(f"Machine: `{machine.get('node', 'n/a')}` · Python `{machine.get('python_version', 'n/a')}`")
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload benchmark results
         uses: actions/upload-artifact@v7
         with:

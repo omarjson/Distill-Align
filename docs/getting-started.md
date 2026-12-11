@@ -83,6 +83,20 @@ distill-align --version
 distill-align --help
 ```
 
+## Try it without an API key
+
+The repository ships a small corpus and a judged dataset, so two examples run
+offline:
+
+```bash
+python examples/01_basic_ingest.py        # sample documents -> chunks.json
+python examples/06_evaluate_and_export.py # judged data -> eval gate + 12 formats
+```
+
+The second one prints the quality gate, builds preference pairs and writes a
+split dataset with Unsloth scripts under `examples/output/`. See
+[Examples](examples.md) for the full set and the sample data.
+
 ## Quick Start (5 Steps)
 
 ### Step 1: Initialize a Config

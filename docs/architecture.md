@@ -1,5 +1,7 @@
 # Architecture
 
+<img src="assets/architecture.svg" alt="Distill-Align architecture: interfaces, pipelines, shared contracts, core and providers" width="100%">
+
 Distill-Align is a **modular monolith**: one installable package (`distill_align`)
 whose modules are wired by a small number of shared contracts (the Pydantic schemas
 in `core/schemas.py` and the model catalog in `synthesis/models/catalog.py`).

@@ -35,6 +35,9 @@ distill-align ingest SOURCE [OPTIONS]
   --overlap                  Chunk overlap in characters (default: 200)
   --recursive/--no-recursive Search subdirectories (default: recursive)
   --auto/--no-auto           Auto-detect file types (default: auto)
+  --chunker                  Chunker: auto, markdown, code, recursive, semantic,
+                             parent_child, late (default: auto)
+  --scan-pii                 Detect and redact secrets/PII in the chunks
 ```
 
 ### `distill-align synthesize`

@@ -6,6 +6,8 @@ repo_name: omarjson/Distill-Align
 
 theme:
   name: material
+  logo: assets/logo-mark.svg
+  favicon: assets/logo-mark.svg
   features:
     - navigation.tabs
     - navigation.sections
@@ -35,6 +37,10 @@ nav:
   - Home: index.md
   - Getting Started: getting-started.md
   - Architecture: architecture.md
+  - Use cases: use-cases.md
+  - Comparison: comparison.md
+  - Benchmarks: benchmarks.md
+  - Examples: examples.md
   - Configuration: configuration.md
   - Models & Pricing: models.md
   - CLI Reference: cli-reference.md

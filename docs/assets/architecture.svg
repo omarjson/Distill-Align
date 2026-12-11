@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" role="img" aria-label="Distill-Align architecture">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1030"/>
+      <stop offset="1" stop-color="#151c4a"/>
+    </linearGradient>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#818cf8"/>
+    </marker>
+    <style>
+      .h  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #f8fafc; }
+      .b  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 13.5px; fill: #cbd5e1; }
+      .s  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 12px; fill: #94a3b8; }
+      .lbl{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 12px; fill: #a5b4fc; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="560" rx="24" fill="url(#bg2)"/>
+  <text x="40" y="44" class="h" font-size="15">Distill-Align architecture · modular monolith</text>
+
+  <!-- interfaces -->
+  <rect x="40" y="64" width="1040" height="64" rx="14" fill="#111a45" stroke="#312e81"/>
+  <text x="60" y="92" class="lbl">INTERFACES</text>
+  <text x="60" y="114" class="b">CLI (Typer)   ·   TUI (Textual)   ·   Python API   ·   REST + MCP (extras)</text>
+
+  <!-- pipelines -->
+  <rect x="40" y="152" width="1040" height="150" rx="14" fill="#111a45" stroke="#312e81"/>
+  <text x="60" y="180" class="lbl">PIPELINES</text>
+  <rect x="60" y="194" width="300" height="86" rx="10" fill="#1b2456" stroke="#4338ca"/>
+  <text x="76" y="220" class="h" font-size="15">ingestion</text>
+  <text x="76" y="242" class="b">loaders → chunkers → tables</text>
+  <text x="76" y="262" class="s">DataChunk[]</text>
+
+  <rect x="410" y="194" width="300" height="86" rx="10" fill="#1b2456" stroke="#4338ca"/>
+  <text x="426" y="220" class="h" font-size="15">synthesis</text>
+  <text x="426" y="242" class="b">worker pool · prompts · judge</text>
+  <text x="426" y="262" class="s">ConversationSchema[]</text>
+
+  <rect x="760" y="194" width="300" height="86" rx="10" fill="#1b2456" stroke="#4338ca"/>
+  <text x="776" y="220" class="h" font-size="15">exporter</text>
+  <text x="776" y="242" class="b">formatters · validator · splitter</text>
+  <text x="776" y="262" class="s">dataset files + train*.py</text>
+
+  <line x1="364" y1="237" x2="404" y2="237" stroke="#818cf8" stroke-width="2.5" marker-end="url(#a2)"/>
+  <line x1="714" y1="237" x2="754" y2="237" stroke="#818cf8" stroke-width="2.5" marker-end="url(#a2)"/>
+
+  <!-- contracts -->
+  <rect x="40" y="326" width="1040" height="104" rx="14" fill="#111a45" stroke="#312e81"/>
+  <text x="60" y="354" class="lbl">SHARED CONTRACTS</text>
+  <rect x="60" y="366" width="320" height="48" rx="10" fill="#1b2456" stroke="#4338ca"/>
+  <text x="76" y="396" class="b">core/schemas.py · stage boundaries</text>
+  <rect x="400" y="366" width="320" height="48" rx="10" fill="#1b2456" stroke="#4338ca"/>
+  <text x="416" y="396" class="b">models/catalog.py · models + prices</text>
+  <rect x="740" y="366" width="320" height="48" rx="10" fill="#1b2456" stroke="#4338ca"/>
+  <text x="756" y="396" class="b">exporter · FORMATTER_MAP</text>
+
+  <!-- core + providers -->
+  <rect x="40" y="454" width="510" height="76" rx="14" fill="#111a45" stroke="#312e81"/>
+  <text x="60" y="482" class="lbl">CORE</text>
+  <text x="60" y="506" class="b">config · cache · checkpoints · PII filter · telemetry · logging</text>
+
+  <rect x="570" y="454" width="510" height="76" rx="14" fill="#111a45" stroke="#312e81"/>
+  <text x="590" y="482" class="lbl">PROVIDERS</text>
+  <text x="590" y="506" class="b">OpenAI · Anthropic · Gemini · Azure · Ollama · vLLM · Qwen · gateways</text>
+
+  <!-- arrows from contracts up -->
+  <line x1="560" y1="326" x2="560" y2="306" stroke="#818cf8" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="220" y1="326" x2="220" y2="306" stroke="#818cf8" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="900" y1="326" x2="900" y2="306" stroke="#818cf8" stroke-width="2" marker-end="url(#a2)"/>
+</svg>
