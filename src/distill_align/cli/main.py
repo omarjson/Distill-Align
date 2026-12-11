@@ -118,7 +118,7 @@ def ingest(
     config = IngestionConfig(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
-        chunker=cast("Any", chunker),
+        chunker=cast(Any, chunker),
         scan_pii=scan_pii,
     )
 
